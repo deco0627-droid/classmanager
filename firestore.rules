@@ -171,10 +171,12 @@ service cloud.firestore {
       allow create, update, delete: if canManageBooks();
     }
     match /cbtQuestions/{doc} {
-      // 정답(answerIndex)·해설이 그대로 담긴 문서라서, 문제은행을 관리할 권한이 있는 계정이나
-      // "자유 연습"이 허용된 계정에게만 직접 읽기를 준다. QR로 지정된 시험만 보는 일반 학생은
-      // 반드시 /api/start-exam(서버가 정답을 가리고 내려줌)을 거치게 한다.
-      allow read: if canManageBooks() || hasOpenPractice();
+      // 2026-11-30: 한때 canManageBooks()||hasOpenPractice()로 좁혔었는데, /api/start-exam.js가
+      // 실제로는 학생 본인 ID 토큰으로 Firestore를 직접 조회해서(서비스 계정으로 바꾸는 작업은
+      // CBT-Program 코드 배포 보류와 함께 미뤄짐) 일반 학생의 QR 지정 시험 진입이 전부
+      // PERMISSION_DENIED로 막히는 사고가 났다. start-exam.js를 서비스 계정 방식으로 바꾸기
+      // 전까지는 되돌려 둔다.
+      allow read: if isApprovedUser();
       allow create, update, delete: if canManageBooks();
     }
     match /cbtCategories/{doc} {
