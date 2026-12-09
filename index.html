@@ -935,7 +935,11 @@ service cloud.firestore {
     <span class="badge-public">전체 공개 · 누구나 작성 가능</span>
     <h1 class="font-display text-2xl mt-1 mb-1">담벼락</h1>
     <p class="text-xs text-gray-400 mb-5">로그인 없이 누구나 글과 사진을 올릴 수 있는 공개 게시판이에요. 부적절한 글은 교사가 삭제할 수 있어요.</p>
-    <div id="wallColumns" class="flex gap-4 overflow-x-auto pb-2"></div>
+    <div class="relative">
+      <button id="wallScrollLeftBtn" onclick="scrollWallColumns(-1)" aria-label="왼쪽으로 이동" class="hidden md:flex absolute -left-4 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-card border border-gray-300 shadow items-center justify-center text-forest-dark hover:bg-gray-50">◀</button>
+      <div id="wallColumns" onscroll="updateWallScrollButtons()" class="flex gap-4 overflow-x-auto pb-2 scroll-smooth"></div>
+      <button id="wallScrollRightBtn" onclick="scrollWallColumns(1)" aria-label="오른쪽으로 이동" class="hidden md:flex absolute -right-4 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-card border border-gray-300 shadow items-center justify-center text-forest-dark hover:bg-gray-50">▶</button>
+    </div>
   </section>
 
   <!-- ===================== 담벼락 글쓰기 모달 ===================== -->
@@ -2589,6 +2593,28 @@ function renderWall(){
       </div>
     </div>`;
   }).join('');
+  updateWallScrollButtons();
+}
+// 담벼락 게시판이 많아지면 옆으로 넘쳐서(가로 스크롤) 어디로 넘겨야 할지 안 보일 수 있어서,
+// 좌우 화살표 버튼으로 한 칸씩(카드 너비+간격만큼) 부드럽게 넘길 수 있게 한다. 맨 끝에 닿으면
+// 그쪽 버튼은 흐리게(비활성) 처리해 더 넘길 데가 없다는 걸 알려준다.
+function scrollWallColumns(direction){
+  const el = document.getElementById('wallColumns');
+  if (!el) return;
+  el.scrollBy({ left: direction * 286, behavior: 'smooth' });
+}
+function updateWallScrollButtons(){
+  const el = document.getElementById('wallColumns');
+  const leftBtn = document.getElementById('wallScrollLeftBtn');
+  const rightBtn = document.getElementById('wallScrollRightBtn');
+  if (!el || !leftBtn || !rightBtn) return;
+  const atStart = el.scrollLeft <= 2;
+  const atEnd = el.scrollLeft >= el.scrollWidth - el.clientWidth - 2;
+  const canScroll = el.scrollWidth > el.clientWidth + 2;
+  leftBtn.classList.toggle('opacity-30', atStart || !canScroll);
+  leftBtn.classList.toggle('pointer-events-none', atStart || !canScroll);
+  rightBtn.classList.toggle('opacity-30', atEnd || !canScroll);
+  rightBtn.classList.toggle('pointer-events-none', atEnd || !canScroll);
 }
 function toggleWallPin(id, current){
   if (!isTeacher) return;
