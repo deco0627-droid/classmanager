@@ -5203,9 +5203,12 @@ function addCertExam(){
   const title = document.getElementById('certExamTitle').value.trim();
   const date = document.getElementById('certExamDate').value;
   if (!title || !date) return alert('시험명과 날짜를 입력해주세요.');
-  db.collection('certExams').add({ title, date });
-  document.getElementById('certExamTitle').value = '';
-  document.getElementById('certExamDate').value = '';
+  db.collection('certExams').add({ title, date })
+    .then(() => {
+      document.getElementById('certExamTitle').value = '';
+      document.getElementById('certExamDate').value = '';
+    })
+    .catch(err => alert('등록에 실패했습니다: ' + err.message));
 }
 function deleteCertExam(id){
   if (!confirm('이 자격증 일정을 삭제할까요?')) return;
@@ -9704,10 +9707,20 @@ function saveExamBoardInfo(){
 }
 // 1~3교시 칸의 "1교시" 같은 라벨 옆에 저장해둔 시간을 붙여서 보여주고(입력칸·전체화면 둘 다),
 // 안내 문구·계열 구분 번호는 전체화면 상단에 보여준다.
+// "1교시"/"2교시"/"3교시" 칸의 시간은 예전엔 timeTable.period1~3(별도 입력칸, 지금은 지움)을
+// 썼는데, 이제 "📅 시험기간 일과표"에 적어둔 같은 이름의 줄(1교시/2교시/3교시)과 어긋나 보일 수
+// 있어서, 일과표 쪽 시간을 그대로 가져다 쓴다(여러 줄이면 첫 줄만, 괄호 안 "(50분)" 등은 뺌).
+function examBoardDailyTimeFor(periodLabel){
+  const rows = examBoardDailyData().rows || [];
+  const row = rows.find(r => (r.period || '').trim() === periodLabel);
+  if (!row || !row.time) return '';
+  return row.time.split('\n')[0].trim();
+}
 function renderExamBoardTimeLabels(){
   const tt = (examBoardCache && examBoardCache.timeTable) || {};
   [1, 2, 3].forEach(p => {
-    const label = tt['period' + p] ? `(${tt['period' + p]})` : '';
+    const time = examBoardDailyTimeFor(p + '교시');
+    const label = time ? `(${time})` : '';
     [0, 1].forEach(i => {
       const a = document.getElementById('examBoardP' + p + 'Time' + i);
       if (a) a.textContent = label;

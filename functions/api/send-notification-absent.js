@@ -159,7 +159,7 @@ async function computeAbsentStudents(accessToken, dateStr) {
   if (!targetMap.size) return [];
 
   const { startUtcMs, endUtcMs } = kstDayRangeMs(dateStr);
-  const attempts = await firestoreRunQuery(accessToken, {
+  const attemptsInRange = await firestoreRunQuery(accessToken, {
     from: [{ collectionId: 'cbtExamAttempts' }],
     where: {
       compositeFilter: {
@@ -171,6 +171,12 @@ async function computeAbsentStudents(accessToken, dateStr) {
       },
     },
   });
+  // serverGraded == true인 것만 "오늘 시험을 봤다"로 센다(새 복합 색인 없이 가져온 뒤 여기서
+  // 걸러낸다). 이 필드는 서버(/api/grade-exam)만 서비스 계정으로 적을 수 있고, 브라우저가 직접
+  // cbtExamAttempts에 써넣는 기록(자유 연습 등)엔 없다(firestore.rules가 클라이언트의
+  // serverGraded:true 쓰기를 막음). 이걸 안 가리면, 학생이 아무 가짜 기록이나 오늘 날짜로 만들어
+  // 결석 알림을 피해갈 수 있었다.
+  const attempts = attemptsInRange.filter(a => a.serverGraded === true);
   const takenUids = new Set(attempts.map(a => a.ownerId));
 
   // 관리자가 미리보기에서 특정 학생을 빼고 보낼 수 있도록, 이름뿐 아니라 학년·반·번호가 붙은
