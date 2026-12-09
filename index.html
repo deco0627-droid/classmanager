@@ -832,6 +832,7 @@ service cloud.firestore {
             <input id="certNoticeTitleInput" placeholder="제목" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm mb-2 font-semibold">
             <textarea id="certNoticeContentInput" rows="4" placeholder="자격증 신청 방법, 준비물, 유의사항 등을 입력하세요" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm mb-2"></textarea>
             <button onclick="addCertNotice()" class="bg-forest text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-forest-dark">등록</button>
+            <button onclick="postCertExamScheduleNotice()" class="border border-amber text-amber px-3 py-2 rounded-lg text-sm font-semibold hover:bg-amber-light ml-2">📋 기능사·한국사 시험일정표 올리기</button>
           </div>
           <div id="certNoticeList" class="space-y-3"></div>
         </div>
@@ -2153,32 +2154,32 @@ service cloud.firestore {
         <div class="flex flex-col gap-4">
           <div class="grid grid-cols-2 gap-3 text-left items-stretch">
             <div class="border-2 border-gray-200 rounded-xl p-4">
-              <h2 id="examBoardFsLabel0" class="font-display text-lg text-forest-dark text-center mb-2">-</h2>
-              <div class="space-y-1.5 text-base">
+              <h2 id="examBoardFsLabel0" class="font-display text-2xl text-forest-dark text-center mb-2">-</h2>
+              <div class="space-y-1.5 text-xl">
                 <div class="flex justify-between items-baseline"><span class="font-semibold text-gray-600">총원</span><span><b id="examBoardFsTotal0">-</b>명</span></div>
                 <div id="examBoardFsNumRangeRow0" class="hidden flex justify-between items-baseline"><span class="font-semibold text-gray-600">응시번호</span><span id="examBoardFsNumRange0">-</span></div>
                 <div class="flex justify-between items-baseline"><span class="font-semibold text-gray-600">응시</span><span><b id="examBoardFsTaken0">-</b>명</span></div>
                 <div class="flex justify-between items-baseline"><span class="font-semibold text-gray-600">결시</span><span><b id="examBoardFsAbsent0">-</b>명</span></div>
                 <div class="flex justify-between items-baseline gap-2"><span class="font-semibold text-gray-600 shrink-0">결번</span><span id="examBoardFsAbsentNumbers0" class="text-right break-words">-</span></div>
-                <div class="border-t border-gray-200 pt-1.5 space-y-0.5 text-sm">
-                  <div class="flex justify-between"><span class="font-semibold text-gray-600">1교시 <span id="examBoardFsP1Time0" class="text-xs font-normal text-gray-400"></span></span><span id="examBoardFsSubject1_0">-</span></div>
-                  <div class="flex justify-between"><span class="font-semibold text-gray-600">2교시 <span id="examBoardFsP2Time0" class="text-xs font-normal text-gray-400"></span></span><span id="examBoardFsSubject2_0">-</span></div>
-                  <div id="examBoardFsSubject3Row_0" class="hidden flex justify-between"><span class="font-semibold text-gray-600">3교시 <span id="examBoardFsP3Time0" class="text-xs font-normal text-gray-400"></span></span><span id="examBoardFsSubject3_0">-</span></div>
+                <div class="border-t border-gray-200 pt-1.5 space-y-0.5 text-lg">
+                  <div class="flex justify-between"><span class="font-semibold text-gray-600">1교시 <span id="examBoardFsP1Time0" class="text-sm font-normal text-gray-400"></span></span><span id="examBoardFsSubject1_0">-</span></div>
+                  <div class="flex justify-between"><span class="font-semibold text-gray-600">2교시 <span id="examBoardFsP2Time0" class="text-sm font-normal text-gray-400"></span></span><span id="examBoardFsSubject2_0">-</span></div>
+                  <div id="examBoardFsSubject3Row_0" class="hidden flex justify-between"><span class="font-semibold text-gray-600">3교시 <span id="examBoardFsP3Time0" class="text-sm font-normal text-gray-400"></span></span><span id="examBoardFsSubject3_0">-</span></div>
                 </div>
               </div>
             </div>
             <div class="border-2 border-gray-200 rounded-xl p-4">
-              <h2 id="examBoardFsLabel1" class="font-display text-lg text-forest-dark text-center mb-2">-</h2>
-              <div class="space-y-1.5 text-base">
+              <h2 id="examBoardFsLabel1" class="font-display text-2xl text-forest-dark text-center mb-2">-</h2>
+              <div class="space-y-1.5 text-xl">
                 <div class="flex justify-between items-baseline"><span class="font-semibold text-gray-600">총원</span><span><b id="examBoardFsTotal1">-</b>명</span></div>
                 <div id="examBoardFsNumRangeRow1" class="hidden flex justify-between items-baseline"><span class="font-semibold text-gray-600">응시번호</span><span id="examBoardFsNumRange1">-</span></div>
                 <div class="flex justify-between items-baseline"><span class="font-semibold text-gray-600">응시</span><span><b id="examBoardFsTaken1">-</b>명</span></div>
                 <div class="flex justify-between items-baseline"><span class="font-semibold text-gray-600">결시</span><span><b id="examBoardFsAbsent1">-</b>명</span></div>
                 <div class="flex justify-between items-baseline gap-2"><span class="font-semibold text-gray-600 shrink-0">결번</span><span id="examBoardFsAbsentNumbers1" class="text-right break-words">-</span></div>
-                <div class="border-t border-gray-200 pt-1.5 space-y-0.5 text-sm">
-                  <div class="flex justify-between"><span class="font-semibold text-gray-600">1교시 <span id="examBoardFsP1Time1" class="text-xs font-normal text-gray-400"></span></span><span id="examBoardFsSubject1_1">-</span></div>
-                  <div class="flex justify-between"><span class="font-semibold text-gray-600">2교시 <span id="examBoardFsP2Time1" class="text-xs font-normal text-gray-400"></span></span><span id="examBoardFsSubject2_1">-</span></div>
-                  <div id="examBoardFsSubject3Row_1" class="hidden flex justify-between"><span class="font-semibold text-gray-600">3교시 <span id="examBoardFsP3Time1" class="text-xs font-normal text-gray-400"></span></span><span id="examBoardFsSubject3_1">-</span></div>
+                <div class="border-t border-gray-200 pt-1.5 space-y-0.5 text-lg">
+                  <div class="flex justify-between"><span class="font-semibold text-gray-600">1교시 <span id="examBoardFsP1Time1" class="text-sm font-normal text-gray-400"></span></span><span id="examBoardFsSubject1_1">-</span></div>
+                  <div class="flex justify-between"><span class="font-semibold text-gray-600">2교시 <span id="examBoardFsP2Time1" class="text-sm font-normal text-gray-400"></span></span><span id="examBoardFsSubject2_1">-</span></div>
+                  <div id="examBoardFsSubject3Row_1" class="hidden flex justify-between"><span class="font-semibold text-gray-600">3교시 <span id="examBoardFsP3Time1" class="text-sm font-normal text-gray-400"></span></span><span id="examBoardFsSubject3_1">-</span></div>
                 </div>
               </div>
             </div>
@@ -5089,9 +5090,59 @@ function renderCertNoticeList(){
         </div>` : ''}
       </div>
       <p class="text-xs text-gray-400 font-mono mb-1">${dateLabel}</p>
-      <p class="text-sm text-gray-700 whitespace-pre-line">${escapeHtml(n.content || '')}</p>
+      ${n.content ? `<p class="text-sm text-gray-700 whitespace-pre-line">${escapeHtml(n.content)}</p>` : ''}
+      ${renderCertNoticeTableHtml(n.table)}
+      ${renderCertNoticeTableHtml(n.table2)}
     </div>`;
   }).join('') : '<p class="text-sm text-gray-400">등록된 안내가 없습니다.</p>';
+}
+// 일정표처럼 "표"로 보여주고 싶은 공지는 content(자유 텍스트) 대신 구조화된 table 필드를 쓴다.
+// 값은 모두 escapeHtml을 거치므로, 표 안에 안내문처럼 자유 텍스트를 넣어도 안전하다.
+function renderCertNoticeTableHtml(table){
+  if (!table || !Array.isArray(table.headers) || !Array.isArray(table.rows)) return '';
+  return `
+    <div class="mt-2 overflow-x-auto">
+      <table class="text-xs border-collapse w-full">
+        <thead><tr>${table.headers.map(h => `<th class="border border-gray-200 bg-gray-50 px-2 py-1.5 text-center font-semibold text-gray-600">${escapeHtml(h)}</th>`).join('')}</tr></thead>
+        <tbody>
+          ${table.rows.map(row => `<tr>${row.map(cell => `<td class="border border-gray-200 px-2 py-1.5 text-center whitespace-pre-line">${escapeHtml(cell)}</td>`).join('')}</tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+// 기능사(선생님이 주신 공고 그대로 옮김)·한국사능력검정시험(2027년 일정, 공식 발표 전이라
+// 블로그 등 2차 자료 기준이라는 점을 공지문에 그대로 남겨둠) 일정을 표 두 개로 묶어 공지로 올린다.
+// 날짜가 바뀌면 이 함수를 다시 눌러 올리지 말고, 올라간 공지를 "수정"으로 고치면 된다.
+function certExamScheduleNoticeData(){
+  return {
+    title: '2027년 기능사·한국사능력검정시험 일정',
+    content: '원서접수 기간을 놓치지 않도록 미리 확인하세요. 한국사능력검정시험은 국사편찬위원회 공식 발표 전 자료를 바탕으로 작성했으니, historyexam.go.kr에서 한 번 더 확인해 주세요.',
+    table: {
+      headers: ['구분(기능사)', '필기 원서접수', '필기 시험시행', '실기 원서접수', '실기 시험시행'],
+      rows: [
+        ['제1회', '1.5(화)~1.8(금)', '1.19(화)~1.23(토)', '2.2(화)~2.5(금)', '3.13(토)~3.31(수)'],
+        ['제2회', '3.15(월)~3.19(금)', '4.3(토)~4.8(목)', '4.26(월)~4.29(화)', '5.29(목)~6.13(일)'],
+        ['제3회', '6.7(월)~6.10(목)', '6.26(토)~6.30(수)', '7.26(월)~7.29(목)', '8.28(토)~9.17(금)'],
+        ['제4회', '8.23(월)~8.26(목)', '9.21(화)~9.25(토)', '10.5(화)~10.8(금)', '11.27(토)~12.15(수)'],
+      ],
+    },
+    table2: {
+      headers: ['구분(한국사능력검정)', '급수', '원서접수', '시험일'],
+      rows: [
+        ['제82회', '심화만', '1.12(화)~1.19(화)', '2.13(토)'],
+        ['제83회', '기본·심화', '4.20(화)~4.27(화)', '5.23(일)'],
+        ['제84회', '기본·심화', '7.6(화)~7.13(화)', '8.7(토)'],
+        ['제85회', '심화만', '9.6(월)~9.13(월)', '10.16(토)'],
+        ['제86회', '심화만', '11.2(화)~11.9(화)', '11.27(토)'],
+      ],
+    },
+  };
+}
+function postCertExamScheduleNotice(){
+  if (!confirm('기능사·한국사능력검정시험 일정표를 안내 게시판에 새 글로 올릴까요?\n(한국사 쪽은 공식 발표 전 자료라 historyexam.go.kr에서 한 번 더 확인해주세요)')) return;
+  const data = certExamScheduleNoticeData();
+  db.collection('certNotices').add({ ...data, createdAt: Date.now() })
+    .catch(err => alert('등록에 실패했습니다: ' + err.message));
 }
 function addCertNotice(){
   const titleInput = document.getElementById('certNoticeTitleInput');
@@ -9962,22 +10013,22 @@ function renderExamBoardFsClassMove(){
   // 남는 건 아래 줄로 내려서, 열이 억지로 좁아지며 들쭉날쭉해지는 대신 안정적으로 줄어든다.
   const groupsHtml = data.groups.map(g => `
     <div>
-      <h3 class="font-display text-lg text-forest-dark text-center mb-2">${escapeHtml(g.label || '')}</h3>
-      <table class="w-full text-sm border-collapse">
-        <thead><tr class="text-gray-500"><th class="border border-gray-200 px-2 py-1.5 text-center">이동반A</th><th class="border border-gray-200 px-2 py-1.5 text-center">소속학급</th><th class="border border-gray-200 px-2 py-1.5 text-center">이동반B</th></tr></thead>
+      <h3 class="font-display text-xl text-forest-dark text-center mb-1.5">${escapeHtml(g.label || '')}</h3>
+      <table class="mx-auto text-base border-collapse">
+        <thead><tr class="text-gray-500"><th class="border border-gray-200 px-1.5 py-1 text-center">이동반A</th><th class="border border-gray-200 px-1.5 py-1 text-center">소속학급</th><th class="border border-gray-200 px-1.5 py-1 text-center">이동반B</th></tr></thead>
         <tbody>
           ${(g.rows || []).map(r => `
           <tr>
-            <td class="border border-gray-200 px-2 py-1.5 text-center font-bold text-brick">${escapeHtml(r.moveA || '')}</td>
-            <td class="border border-gray-200 px-2 py-1.5 text-center">${escapeHtml(r.homeClass || '')}</td>
-            <td class="border border-gray-200 px-2 py-1.5 text-center font-bold text-brick">${escapeHtml(r.moveB || '')}</td>
+            <td class="border border-gray-200 px-1.5 py-1 text-center font-bold text-brick">${escapeHtml(r.moveA || '')}</td>
+            <td class="border border-gray-200 px-1.5 py-1 text-center">${escapeHtml(r.homeClass || '')}</td>
+            <td class="border border-gray-200 px-1.5 py-1 text-center font-bold text-brick">${escapeHtml(r.moveB || '')}</td>
           </tr>`).join('')}
         </tbody>
       </table>
     </div>`).join('');
   el.innerHTML = `
     <h2 class="font-display text-xl text-forest-dark mb-3 text-center">🚌 고사기간 중 분반 이동</h2>
-    <div class="grid gap-4" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">${groupsHtml}</div>`;
+    <div class="grid gap-4" style="grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));">${groupsHtml}</div>`;
   el.classList.remove('hidden');
 }
 // 교실 현황도(고정)·주의사항 — 분반이동표와 분리해 오른쪽 칸(일과표 아래)에 따로 둔다.
@@ -9987,13 +10038,15 @@ function renderExamBoardFsRoomNotes(){
   const data = examBoardMoveData();
   if (data.show === false) { el.classList.add('hidden'); el.innerHTML = ''; return; }
   const notesHtml = (data.notes || []).length ? `
-    <div class="bg-gray-50 border border-gray-200 rounded-xl p-4 mt-4">
+    <div class="bg-gray-50 border border-gray-200 rounded-xl p-4">
       <p class="font-display text-base text-forest-dark mb-2">⚠️ 주의 사항</p>
       <ul class="text-sm text-gray-600 space-y-1 list-disc list-inside">
         ${data.notes.map(n => `<li class="whitespace-pre-line">${escapeHtml(n)}</li>`).join('')}
       </ul>
     </div>` : '';
-  el.innerHTML = `${EXAM_BOARD_ROOM_LAYOUT_HTML}${notesHtml}`;
+  // 교실 현황도는 화면에서 빼기로 했다(요청으로 삭제) — notes만 보여준다.
+  el.innerHTML = notesHtml;
+  if (!notesHtml) { el.classList.add('hidden'); return; }
   el.classList.remove('hidden');
 }
 function renderExamBoardFsDaily(){
