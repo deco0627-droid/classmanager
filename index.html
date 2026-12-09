@@ -501,20 +501,6 @@ service cloud.firestore {
               <button onclick="saveExamBoardPassword()" class="bg-forest text-white text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-forest-dark shrink-0">변경</button>
             </div>
             <p class="text-xs text-gray-400 mb-3">시험 기간 내내 똑같이 쓰이는 내용이라 "다음날"을 눌러도 안 지워져요. 처음 비밀번호는 0000이에요.</p>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
-              <div>
-                <label class="text-xs font-semibold text-gray-500 block mb-1">1교시 시간</label>
-                <input id="examBoardInfoPeriod1" onchange="saveExamBoardInfo()" placeholder="예: 8:50 ~ 9:40" class="w-full border border-gray-300 rounded-lg px-2 py-1.5 text-sm">
-              </div>
-              <div>
-                <label class="text-xs font-semibold text-gray-500 block mb-1">2교시 시간</label>
-                <input id="examBoardInfoPeriod2" onchange="saveExamBoardInfo()" placeholder="예: 9:55 ~ 10:45" class="w-full border border-gray-300 rounded-lg px-2 py-1.5 text-sm">
-              </div>
-              <div>
-                <label class="text-xs font-semibold text-gray-500 block mb-1">3교시 시간</label>
-                <input id="examBoardInfoPeriod3" onchange="saveExamBoardInfo()" placeholder="예: 11:00 ~ 11:50" class="w-full border border-gray-300 rounded-lg px-2 py-1.5 text-sm">
-              </div>
-            </div>
             <label class="text-xs font-semibold text-gray-500 block mb-1">안내 문구 (등교·하교·비고 등)</label>
             <input id="examBoardInfoNotice" onchange="saveExamBoardInfo()" placeholder="예: 8시 40분까지 등교, 시험기간엔 점심식사 없음" class="w-full border border-gray-300 rounded-lg px-2 py-1.5 text-sm mb-3">
             <label class="text-xs font-semibold text-gray-500 block mb-1">계열 구분 번호 (OMR 카드 작성용)</label>
@@ -848,17 +834,6 @@ service cloud.firestore {
             <button onclick="addCertNotice()" class="bg-forest text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-forest-dark">등록</button>
           </div>
           <div id="certNoticeList" class="space-y-3"></div>
-        </div>
-        <div id="certExamBulkPanel" class="hidden bg-card border border-amber/40 rounded-xl p-5">
-          <h2 class="font-display text-lg mb-2 text-forest-dark">📋 붙여넣기로 일정 일괄 등록</h2>
-          <p class="text-xs text-gray-500 mb-2">한글/엑셀 표를 복사해 붙여넣으면 날짜와 시험명을 자동 인식합니다. (예: <span class="font-mono">2026-10-15 전기기능사 필기시험</span>)</p>
-          <textarea id="certExamBulkInput" oninput="previewCertExamBulk()" rows="4" placeholder="여기에 붙여넣기 (Ctrl+V)" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm mb-2"></textarea>
-          <label class="inline-flex items-center gap-1.5 text-xs bg-card border border-gray-300 rounded-lg px-3 py-1.5 cursor-pointer hover:bg-gray-50 mb-3">
-            📎 엑셀·CSV 파일 선택
-            <input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleCertExamFileUpload(event)">
-          </label>
-          <div id="certExamBulkPreview" class="text-xs text-gray-500 mb-3"></div>
-          <button onclick="commitCertExamBulk()" class="bg-amber text-white px-4 py-2 rounded-lg text-sm font-semibold hover:opacity-90">인식된 일정 모두 등록</button>
         </div>
         <div class="bg-card border border-gray-200 rounded-xl p-5">
           <h2 class="font-display text-lg mb-2 text-forest-dark">🔗 자격증별 정보 바로가기 (Q-net)</h2>
@@ -2154,56 +2129,68 @@ service cloud.firestore {
   </div>
 </div>
 
-<!-- 시험 결시현황판을 큰 화면으로 보여주는 전체화면 — "전체화면으로 보기"를 누르면 뜨고, 닫기를 누르거나 바깥을 누르면 닫힌다 -->
-<div id="examBoardFullscreen" class="hidden fixed inset-0 bg-paper z-[92] overflow-y-auto" onclick="closeExamBoardFullscreen()">
-  <button onclick="closeExamBoardFullscreen()" class="fixed top-5 right-5 text-gray-400 hover:text-gray-600 text-4xl leading-none z-10">&times;</button>
-  <div class="max-w-6xl mx-auto px-6 py-14 md:py-20 text-center">
-    <h1 id="examBoardFsTitle" class="font-display text-2xl md:text-5xl text-forest-dark mb-3">시험 결시현황판</h1>
-    <p id="examBoardFsDate" class="text-lg md:text-2xl text-gray-500 mb-2"></p>
-    <p id="examBoardFsNotice" class="text-sm md:text-base text-gray-500 mb-3"></p>
-    <div id="examBoardFsTrackLegend" class="flex flex-wrap justify-center gap-3 mb-8 text-lg md:text-2xl"></div>
-    <div class="grid grid-cols-1 md:grid-cols-[0.8fr_1.3fr_1.3fr_0.8fr] gap-5 text-left items-stretch">
-      <div class="bg-brick-light rounded-2xl p-6 flex flex-col items-center justify-center text-center gap-2">
-        <div class="text-5xl md:text-6xl">👀🚫</div>
-        <p class="font-display text-lg md:text-2xl text-brick leading-snug">컨닝은<br>절대 금지!</p>
-      </div>
-      <div class="border-2 border-gray-200 rounded-2xl p-6 md:p-8">
-        <h2 id="examBoardFsLabel0" class="font-display text-xl md:text-3xl text-forest-dark text-center mb-6">-</h2>
-        <div class="space-y-4 text-lg md:text-2xl">
-          <div class="flex justify-between items-baseline"><span class="font-semibold text-gray-600">총원</span><span><b id="examBoardFsTotal0">-</b>명</span></div>
-          <div id="examBoardFsNumRangeRow0" class="hidden flex justify-between items-baseline"><span class="font-semibold text-gray-600">응시번호</span><span id="examBoardFsNumRange0">-</span></div>
-          <div class="flex justify-between items-baseline"><span class="font-semibold text-gray-600">응시</span><span><b id="examBoardFsTaken0">-</b>명</span></div>
-          <div class="flex justify-between items-baseline"><span class="font-semibold text-gray-600">결시</span><span><b id="examBoardFsAbsent0">-</b>명</span></div>
-          <div class="flex justify-between items-baseline gap-3"><span class="font-semibold text-gray-600 shrink-0">결번</span><span id="examBoardFsAbsentNumbers0" class="text-right break-words">-</span></div>
-          <div class="border-t border-gray-200 pt-3 space-y-1 text-base md:text-lg">
-            <div class="flex justify-between"><span class="font-semibold text-gray-600">1교시 <span id="examBoardFsP1Time0" class="text-xs font-normal text-gray-400"></span></span><span id="examBoardFsSubject1_0">-</span></div>
-            <div class="flex justify-between"><span class="font-semibold text-gray-600">2교시 <span id="examBoardFsP2Time0" class="text-xs font-normal text-gray-400"></span></span><span id="examBoardFsSubject2_0">-</span></div>
-            <div id="examBoardFsSubject3Row_0" class="hidden flex justify-between"><span class="font-semibold text-gray-600">3교시 <span id="examBoardFsP3Time0" class="text-xs font-normal text-gray-400"></span></span><span id="examBoardFsSubject3_0">-</span></div>
-          </div>
+<!-- 시험 결시현황판을 큰 화면(전자칠판 등)으로 보여주는 전체화면 — "전체화면으로 보기"를 누르면 뜨고,
+     닫기를 누르거나 바깥을 누르면 닫힌다. 화면마다 크기·비율이 다 달라서 글자 크기를 화면별로
+     일일이 맞추는 대신, 내용은 늘 1800px 너비의 고정된 "디자인 캔버스"(#examBoardFsContent)로
+     편하게 읽기 좋은 크기로 그리고, JS(fitExamBoardFullscreen)가 그 캔버스의 실제(자연) 크기를
+     재서 지금 화면에 꽉 차게 들어가는 배율을 계산해 통째로 줄이거나 늘린다(글자·표·여백이 전부
+     같은 비율로 줄어들어서 어색하게 깨지지 않음). 그래서 스크롤이 필요 없다. -->
+<div id="examBoardFullscreen" class="hidden fixed inset-0 bg-paper z-[92] overflow-hidden" onclick="closeExamBoardFullscreen()">
+  <button onclick="closeExamBoardFullscreen()" class="fixed top-3 right-4 text-gray-400 hover:text-gray-600 text-3xl leading-none z-10">&times;</button>
+  <div id="examBoardFsScaleWrap" class="absolute top-1/2 left-1/2" style="transform-origin: center center;">
+    <div id="examBoardFsContent" class="flex flex-col" style="width: 1800px;">
+      <div class="shrink-0 text-center mb-4">
+        <h1 id="examBoardFsTitle" class="font-display text-3xl text-forest-dark">시험 결시현황판</h1>
+        <div class="flex items-center justify-center gap-6 mt-1">
+          <span class="flex items-center gap-1.5 text-brick font-display text-base shrink-0">👀🚫 컨닝은 절대 금지!</span>
+          <p id="examBoardFsDate" class="text-xl text-gray-500 shrink-0"></p>
+          <span class="flex items-center gap-1.5 text-amber font-display text-base shrink-0">📝💯 오늘 시험 다들 잘 봐요!</span>
         </div>
+        <p id="examBoardFsNotice" class="text-sm text-gray-500 mt-1"></p>
+        <div id="examBoardFsTrackLegend" class="flex flex-wrap justify-center gap-2 mt-1.5 text-sm"></div>
       </div>
-      <div class="border-2 border-gray-200 rounded-2xl p-6 md:p-8">
-        <h2 id="examBoardFsLabel1" class="font-display text-xl md:text-3xl text-forest-dark text-center mb-6">-</h2>
-        <div class="space-y-4 text-lg md:text-2xl">
-          <div class="flex justify-between items-baseline"><span class="font-semibold text-gray-600">총원</span><span><b id="examBoardFsTotal1">-</b>명</span></div>
-          <div id="examBoardFsNumRangeRow1" class="hidden flex justify-between items-baseline"><span class="font-semibold text-gray-600">응시번호</span><span id="examBoardFsNumRange1">-</span></div>
-          <div class="flex justify-between items-baseline"><span class="font-semibold text-gray-600">응시</span><span><b id="examBoardFsTaken1">-</b>명</span></div>
-          <div class="flex justify-between items-baseline"><span class="font-semibold text-gray-600">결시</span><span><b id="examBoardFsAbsent1">-</b>명</span></div>
-          <div class="flex justify-between items-baseline gap-3"><span class="font-semibold text-gray-600 shrink-0">결번</span><span id="examBoardFsAbsentNumbers1" class="text-right break-words">-</span></div>
-          <div class="border-t border-gray-200 pt-3 space-y-1 text-base md:text-lg">
-            <div class="flex justify-between"><span class="font-semibold text-gray-600">1교시 <span id="examBoardFsP1Time1" class="text-xs font-normal text-gray-400"></span></span><span id="examBoardFsSubject1_1">-</span></div>
-            <div class="flex justify-between"><span class="font-semibold text-gray-600">2교시 <span id="examBoardFsP2Time1" class="text-xs font-normal text-gray-400"></span></span><span id="examBoardFsSubject2_1">-</span></div>
-            <div id="examBoardFsSubject3Row_1" class="hidden flex justify-between"><span class="font-semibold text-gray-600">3교시 <span id="examBoardFsP3Time1" class="text-xs font-normal text-gray-400"></span></span><span id="examBoardFsSubject3_1">-</span></div>
+      <div class="grid grid-cols-2 gap-8">
+        <div class="flex flex-col gap-4">
+          <div class="grid grid-cols-2 gap-3 text-left items-stretch">
+            <div class="border-2 border-gray-200 rounded-xl p-4">
+              <h2 id="examBoardFsLabel0" class="font-display text-lg text-forest-dark text-center mb-2">-</h2>
+              <div class="space-y-1.5 text-base">
+                <div class="flex justify-between items-baseline"><span class="font-semibold text-gray-600">총원</span><span><b id="examBoardFsTotal0">-</b>명</span></div>
+                <div id="examBoardFsNumRangeRow0" class="hidden flex justify-between items-baseline"><span class="font-semibold text-gray-600">응시번호</span><span id="examBoardFsNumRange0">-</span></div>
+                <div class="flex justify-between items-baseline"><span class="font-semibold text-gray-600">응시</span><span><b id="examBoardFsTaken0">-</b>명</span></div>
+                <div class="flex justify-between items-baseline"><span class="font-semibold text-gray-600">결시</span><span><b id="examBoardFsAbsent0">-</b>명</span></div>
+                <div class="flex justify-between items-baseline gap-2"><span class="font-semibold text-gray-600 shrink-0">결번</span><span id="examBoardFsAbsentNumbers0" class="text-right break-words">-</span></div>
+                <div class="border-t border-gray-200 pt-1.5 space-y-0.5 text-sm">
+                  <div class="flex justify-between"><span class="font-semibold text-gray-600">1교시 <span id="examBoardFsP1Time0" class="text-xs font-normal text-gray-400"></span></span><span id="examBoardFsSubject1_0">-</span></div>
+                  <div class="flex justify-between"><span class="font-semibold text-gray-600">2교시 <span id="examBoardFsP2Time0" class="text-xs font-normal text-gray-400"></span></span><span id="examBoardFsSubject2_0">-</span></div>
+                  <div id="examBoardFsSubject3Row_0" class="hidden flex justify-between"><span class="font-semibold text-gray-600">3교시 <span id="examBoardFsP3Time0" class="text-xs font-normal text-gray-400"></span></span><span id="examBoardFsSubject3_0">-</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="border-2 border-gray-200 rounded-xl p-4">
+              <h2 id="examBoardFsLabel1" class="font-display text-lg text-forest-dark text-center mb-2">-</h2>
+              <div class="space-y-1.5 text-base">
+                <div class="flex justify-between items-baseline"><span class="font-semibold text-gray-600">총원</span><span><b id="examBoardFsTotal1">-</b>명</span></div>
+                <div id="examBoardFsNumRangeRow1" class="hidden flex justify-between items-baseline"><span class="font-semibold text-gray-600">응시번호</span><span id="examBoardFsNumRange1">-</span></div>
+                <div class="flex justify-between items-baseline"><span class="font-semibold text-gray-600">응시</span><span><b id="examBoardFsTaken1">-</b>명</span></div>
+                <div class="flex justify-between items-baseline"><span class="font-semibold text-gray-600">결시</span><span><b id="examBoardFsAbsent1">-</b>명</span></div>
+                <div class="flex justify-between items-baseline gap-2"><span class="font-semibold text-gray-600 shrink-0">결번</span><span id="examBoardFsAbsentNumbers1" class="text-right break-words">-</span></div>
+                <div class="border-t border-gray-200 pt-1.5 space-y-0.5 text-sm">
+                  <div class="flex justify-between"><span class="font-semibold text-gray-600">1교시 <span id="examBoardFsP1Time1" class="text-xs font-normal text-gray-400"></span></span><span id="examBoardFsSubject1_1">-</span></div>
+                  <div class="flex justify-between"><span class="font-semibold text-gray-600">2교시 <span id="examBoardFsP2Time1" class="text-xs font-normal text-gray-400"></span></span><span id="examBoardFsSubject2_1">-</span></div>
+                  <div id="examBoardFsSubject3Row_1" class="hidden flex justify-between"><span class="font-semibold text-gray-600">3교시 <span id="examBoardFsP3Time1" class="text-xs font-normal text-gray-400"></span></span><span id="examBoardFsSubject3_1">-</span></div>
+                </div>
+              </div>
+            </div>
           </div>
+          <div id="examBoardFsClassMove" class="hidden text-left"></div>
         </div>
-      </div>
-      <div class="bg-amber-light rounded-2xl p-6 flex flex-col items-center justify-center text-center gap-2">
-        <div class="text-5xl md:text-6xl">📝💯</div>
-        <p class="font-display text-lg md:text-2xl text-amber leading-snug">오늘 시험<br>다들 잘 봐요!</p>
+        <div class="flex flex-col gap-4">
+          <div id="examBoardFsDailySchedule" class="hidden text-left"></div>
+          <div id="examBoardFsRoomNotes" class="hidden text-left"></div>
+        </div>
       </div>
     </div>
-    <div id="examBoardFsClassMove" class="hidden mt-16 text-left"></div>
-    <div id="examBoardFsDailySchedule" class="hidden mt-16 text-left"></div>
   </div>
 </div>
 
@@ -2831,13 +2818,6 @@ function handleScheduleFileUpload(e){
     previewScheduleBulk();
   }).catch(() => alert('파일을 읽지 못했습니다. 엑셀(.xlsx) 또는 CSV 파일인지 확인해주세요.'));
 }
-function handleCertExamFileUpload(e){
-  const file = e.target.files[0]; if (!file) return;
-  readSpreadsheetRows(file).then(rows => {
-    document.getElementById('certExamBulkInput').value = rowsToTabText(rows);
-    previewCertExamBulk();
-  }).catch(() => alert('파일을 읽지 못했습니다. 엑셀(.xlsx) 또는 CSV 파일인지 확인해주세요.'));
-}
 function handleStudentFileUpload(e){
   const file = e.target.files[0]; if (!file) return;
   readSpreadsheetRows(file).then(rows => {
@@ -3250,7 +3230,6 @@ function bootstrapApp(){
     document.getElementById('noticeWriteForm').classList.toggle('hidden', !isTeacher);
     document.getElementById('certExamAddForm').classList.toggle('hidden', !isTeacher);
     document.getElementById('certExamAddForm').classList.toggle('flex', isTeacher);
-    document.getElementById('certExamBulkPanel').classList.toggle('hidden', !isTeacher);
     document.getElementById('certNoticeForm').classList.toggle('hidden', !isTeacher);
     document.getElementById('cleaningPhotoUploadLabel').classList.toggle('hidden', !isTeacher);
     document.getElementById('clubPhotoUploadLabel').classList.toggle('hidden', !isTeacher);
@@ -5049,11 +5028,27 @@ function renderCertInfo(){
   document.getElementById('certNoticeForm').classList.toggle('hidden', !isTeacher);
   renderCertNoticeList();
   const sorted = [...certExamsCache].sort((a,b) => (a.date||'').localeCompare(b.date||''));
-  document.getElementById('certExamList').innerHTML = sorted.length ? sorted.map(c => `
+  document.getElementById('certExamList').innerHTML = sorted.length ? sorted.map(c => {
+    if (editingCertExamId === c.id) {
+      return `
+      <div class="border border-forest rounded-lg p-2.5">
+        <input id="editCertExamTitle_${c.id}" value="${escapeAttr(c.title || '')}" class="w-full border border-gray-300 rounded-lg px-2 py-1.5 text-sm mb-1.5 font-semibold">
+        <div class="flex gap-1.5">
+          <input id="editCertExamDate_${c.id}" type="date" value="${escapeAttr(c.date || '')}" class="flex-1 border border-gray-300 rounded-lg px-2 py-1.5 text-sm">
+          <button onclick="saveEditCertExam('${c.id}')" class="text-xs font-semibold text-forest-dark px-2">저장</button>
+          <button onclick="cancelEditCertExam()" class="text-xs text-gray-400 px-1">취소</button>
+        </div>
+      </div>`;
+    }
+    return `
     <div class="flex items-center justify-between bg-card border border-gray-200 rounded-lg px-3 py-2">
       <div><p class="font-semibold">${escapeHtml(c.title)}</p><p class="font-mono text-xs text-gray-400">${c.date}</p></div>
-      ${isTeacher ? `<button onclick="deleteCertExam('${c.id}')" class="text-gray-300 hover:text-brick text-lg leading-none">&times;</button>` : ''}
-    </div>`).join('') : `<p class="text-gray-400 text-sm">등록된 자격증 일정이 없습니다.</p>`;
+      ${isTeacher ? `<div class="flex items-center gap-2 shrink-0">
+        <button onclick="startEditCertExam('${c.id}')" class="text-gray-300 hover:text-forest-dark text-xs">수정</button>
+        <button onclick="deleteCertExam('${c.id}')" class="text-gray-300 hover:text-brick text-lg leading-none">&times;</button>
+      </div>` : ''}
+    </div>`;
+  }).join('') : `<p class="text-gray-400 text-sm">등록된 자격증 일정이 없습니다.</p>`;
 
   const certLinksHtml = settingsCache.certificateTypes.map(t => `
       <a href="${escapeAttr(certLinkFor(t))}" target="_blank" rel="noopener noreferrer"
@@ -5135,49 +5130,28 @@ function addCertExam(){
   document.getElementById('certExamTitle').value = '';
   document.getElementById('certExamDate').value = '';
 }
-function deleteCertExam(id){ db.collection('certExams').doc(id).delete(); }
-let certExamBulkStaged = [];
-function previewCertExamBulk(){
-  const text = document.getElementById('certExamBulkInput').value;
-  certExamBulkStaged = parseAnyScheduleText(text).sort((a,b) => a.date.localeCompare(b.date));
-  renderCertExamBulkPreview();
+function deleteCertExam(id){
+  if (!confirm('이 자격증 일정을 삭제할까요?')) return;
+  db.collection('certExams').doc(id).delete().catch(err => alert('삭제에 실패했습니다: ' + err.message));
 }
-function renderCertExamBulkPreview(){
-  const el = document.getElementById('certExamBulkPreview');
-  if (!certExamBulkStaged.length) {
-    el.innerHTML = `<span class="text-gray-400">인식된 일정이 없습니다.</span>`;
-    return;
-  }
-  el.innerHTML = `<b class="text-forest-dark">${certExamBulkStaged.length}건 인식됨</b> <span class="text-gray-400">— 아래에서 직접 수정·삭제할 수 있어요</span>
-    <div class="mt-2 max-h-64 overflow-y-auto space-y-1.5 pr-1">
-      ${certExamBulkStaged.map((p,i) => `
-        <div class="flex items-center gap-1.5 bg-card border border-gray-200 rounded-lg px-2 py-1.5">
-          <input type="date" value="${p.date}" onchange="updateCertExamBulkItem(${i},'date',this.value)" class="border border-gray-200 rounded px-1.5 py-1 text-xs font-mono shrink-0">
-          <input type="text" value="${escapeAttr(p.title)}" onchange="updateCertExamBulkItem(${i},'title',this.value)" class="flex-1 border border-gray-200 rounded px-1.5 py-1 text-xs min-w-0">
-          <button onclick="removeCertExamBulkItem(${i})" class="text-gray-300 hover:text-brick text-lg leading-none shrink-0">&times;</button>
-        </div>`).join('')}
-    </div>`;
+let editingCertExamId = null;
+function startEditCertExam(id){
+  editingCertExamId = id;
+  renderCertInfo();
 }
-function updateCertExamBulkItem(i, field, value){
-  certExamBulkStaged[i][field] = value;
-  if (field === 'date') certExamBulkStaged.sort((a,b) => a.date.localeCompare(b.date));
-  renderCertExamBulkPreview();
+function cancelEditCertExam(){
+  editingCertExamId = null;
+  renderCertInfo();
 }
-function removeCertExamBulkItem(i){
-  certExamBulkStaged.splice(i, 1);
-  renderCertExamBulkPreview();
-}
-function commitCertExamBulk(){
-  if (!certExamBulkStaged.length) return alert('등록할 일정이 없습니다.');
-  const count = certExamBulkStaged.length;
-  const batch = db.batch();
-  certExamBulkStaged.forEach(p => batch.set(db.collection('certExams').doc(), { date: p.date, title: p.title }));
-  batch.commit().then(() => {
-    document.getElementById('certExamBulkInput').value = '';
-    certExamBulkStaged = [];
-    renderCertExamBulkPreview();
-    alert(`${count}건의 자격증 일정이 등록되었습니다.`);
-  });
+// 시험명은 그대로 두고 날짜만 바뀌는 경우가 많아서(시행처 공지 변경 등), 삭제 후 재등록할 필요 없이
+// 같은 자리에서 바로 고칠 수 있게 한다.
+function saveEditCertExam(id){
+  const title = document.getElementById('editCertExamTitle_' + id).value.trim();
+  const date = document.getElementById('editCertExamDate_' + id).value;
+  if (!title || !date) return alert('시험명과 날짜를 입력해주세요.');
+  db.collection('certExams').doc(id).update({ title, date })
+    .then(() => { editingCertExamId = null; renderCertInfo(); })
+    .catch(err => alert('수정에 실패했습니다: ' + err.message));
 }
 
 /* ============================================================
@@ -9436,9 +9410,6 @@ function renderExamBoard(){
     setVal('examBoardSubject3_' + i, g.subject3);
   });
   const tt = eb.timeTable || {};
-  setVal('examBoardInfoPeriod1', tt.period1);
-  setVal('examBoardInfoPeriod2', tt.period2);
-  setVal('examBoardInfoPeriod3', tt.period3);
   setVal('examBoardInfoNotice', tt.notice);
   const legend = eb.trackLegend || [];
   [0, 1, 2, 3].forEach(i => {
@@ -9641,9 +9612,6 @@ function toggleExamBoardInfoPanel(){
 // saveExamBoard() 같은 다른 저장 함수가 이 필드들을 모를 때도 건드리지 않고 그대로 남는다.
 function saveExamBoardInfo(){
   const timeTable = {
-    period1: document.getElementById('examBoardInfoPeriod1').value.trim(),
-    period2: document.getElementById('examBoardInfoPeriod2').value.trim(),
-    period3: document.getElementById('examBoardInfoPeriod3').value.trim(),
     notice: document.getElementById('examBoardInfoNotice').value.trim(),
   };
   const trackLegend = [0, 1, 2, 3].map(i => ({
@@ -9819,34 +9787,34 @@ const EXAM_BOARD_DAILY_DEFAULT = {
 };
 // 건물 구조는 거의 안 바뀌므로 고정값으로 둔다(3번 사진 오른쪽 "교실 현황도").
 const EXAM_BOARD_ROOM_LAYOUT_HTML = `
-<div class="mt-10">
-  <p class="font-display text-base md:text-lg text-forest-dark mb-2 text-center">🏫 교실 현황도 (참고용)</p>
-  <table class="mx-auto text-xs md:text-sm border-collapse">
+<div>
+  <p class="font-display text-base text-forest-dark mb-2 text-center">🏫 교실 현황도 (참고용)</p>
+  <table class="mx-auto text-sm border-collapse">
     <tbody>
       <tr>
-        <td rowspan="4" class="border border-gray-200 px-3 py-2 bg-gray-50 font-semibold align-middle">중앙<br>계단</td>
-        <td class="border border-gray-200 px-3 py-2 bg-purple-50">3-2</td><td class="border border-gray-200 px-3 py-2 bg-purple-50">3-1</td>
-        <td class="border border-gray-200 px-3 py-2 bg-emerald-50">2-2</td><td class="border border-gray-200 px-3 py-2 bg-emerald-50">2-1</td>
-        <td class="border border-gray-200 px-3 py-2 bg-sky-50">1-2</td><td class="border border-gray-200 px-3 py-2 bg-sky-50">1-1</td>
-        <td class="border border-gray-200 px-3 py-2 text-left text-gray-500">5층<br>(학년별 1,2반)</td>
+        <td rowspan="4" class="border border-gray-200 px-2 py-1.5 bg-gray-50 font-semibold align-middle text-center">중앙<br>계단</td>
+        <td class="border border-gray-200 px-2 py-1.5 bg-purple-50 font-bold text-brick text-center">3-2</td><td class="border border-gray-200 px-2 py-1.5 bg-purple-50 font-bold text-brick text-center">3-1</td>
+        <td class="border border-gray-200 px-2 py-1.5 bg-emerald-50 font-bold text-brick text-center">2-2</td><td class="border border-gray-200 px-2 py-1.5 bg-emerald-50 font-bold text-brick text-center">2-1</td>
+        <td class="border border-gray-200 px-2 py-1.5 bg-sky-50 font-bold text-brick text-center">1-2</td><td class="border border-gray-200 px-2 py-1.5 bg-sky-50 font-bold text-brick text-center">1-1</td>
+        <td class="border border-gray-200 px-2 py-1.5 text-left text-gray-500">5층<br>(학년별 1,2반)</td>
       </tr>
       <tr>
-        <td class="border border-gray-200 px-3 py-2 bg-purple-50">3-4</td><td class="border border-gray-200 px-3 py-2 bg-purple-50">3-3</td>
-        <td class="border border-gray-200 px-3 py-2 bg-emerald-50">2-4</td><td class="border border-gray-200 px-3 py-2 bg-emerald-50">2-3</td>
-        <td class="border border-gray-200 px-3 py-2 bg-sky-50">1-4</td><td class="border border-gray-200 px-3 py-2 bg-sky-50">1-3</td>
-        <td class="border border-gray-200 px-3 py-2 text-left text-gray-500">4층<br>(학년별 3,4반)</td>
+        <td class="border border-gray-200 px-2 py-1.5 bg-purple-50 font-bold text-brick text-center">3-4</td><td class="border border-gray-200 px-2 py-1.5 bg-purple-50 font-bold text-brick text-center">3-3</td>
+        <td class="border border-gray-200 px-2 py-1.5 bg-emerald-50 font-bold text-brick text-center">2-4</td><td class="border border-gray-200 px-2 py-1.5 bg-emerald-50 font-bold text-brick text-center">2-3</td>
+        <td class="border border-gray-200 px-2 py-1.5 bg-sky-50 font-bold text-brick text-center">1-4</td><td class="border border-gray-200 px-2 py-1.5 bg-sky-50 font-bold text-brick text-center">1-3</td>
+        <td class="border border-gray-200 px-2 py-1.5 text-left text-gray-500">4층<br>(학년별 3,4반)</td>
       </tr>
       <tr>
-        <td class="border border-gray-200 px-3 py-2 bg-purple-50">3-6</td><td class="border border-gray-200 px-3 py-2 bg-purple-50">3-5</td>
-        <td class="border border-gray-200 px-3 py-2 bg-emerald-50">2-6</td><td class="border border-gray-200 px-3 py-2 bg-emerald-50">2-5</td>
-        <td class="border border-gray-200 px-3 py-2 bg-sky-50">1-6</td><td class="border border-gray-200 px-3 py-2 bg-sky-50">1-5</td>
-        <td class="border border-gray-200 px-3 py-2 text-left text-gray-500">3층<br>(학년별 5,6반)</td>
+        <td class="border border-gray-200 px-2 py-1.5 bg-purple-50 font-bold text-brick text-center">3-6</td><td class="border border-gray-200 px-2 py-1.5 bg-purple-50 font-bold text-brick text-center">3-5</td>
+        <td class="border border-gray-200 px-2 py-1.5 bg-emerald-50 font-bold text-brick text-center">2-6</td><td class="border border-gray-200 px-2 py-1.5 bg-emerald-50 font-bold text-brick text-center">2-5</td>
+        <td class="border border-gray-200 px-2 py-1.5 bg-sky-50 font-bold text-brick text-center">1-6</td><td class="border border-gray-200 px-2 py-1.5 bg-sky-50 font-bold text-brick text-center">1-5</td>
+        <td class="border border-gray-200 px-2 py-1.5 text-left text-gray-500">3층<br>(학년별 5,6반)</td>
       </tr>
       <tr>
-        <td class="border border-gray-200 px-3 py-2 bg-purple-50">3-8</td><td class="border border-gray-200 px-3 py-2 bg-purple-50">3-7</td>
-        <td class="border border-gray-200 px-3 py-2 bg-emerald-50">2-8</td><td class="border border-gray-200 px-3 py-2 bg-emerald-50">2-7</td>
-        <td class="border border-gray-200 px-3 py-2 bg-sky-50">1-8</td><td class="border border-gray-200 px-3 py-2 bg-sky-50">1-7</td>
-        <td class="border border-gray-200 px-3 py-2 text-left text-gray-500">2층<br>(학년별 7,8반)</td>
+        <td class="border border-gray-200 px-2 py-1.5 bg-purple-50 font-bold text-brick text-center">3-8</td><td class="border border-gray-200 px-2 py-1.5 bg-purple-50 font-bold text-brick text-center">3-7</td>
+        <td class="border border-gray-200 px-2 py-1.5 bg-emerald-50 font-bold text-brick text-center">2-8</td><td class="border border-gray-200 px-2 py-1.5 bg-emerald-50 font-bold text-brick text-center">2-7</td>
+        <td class="border border-gray-200 px-2 py-1.5 bg-sky-50 font-bold text-brick text-center">1-8</td><td class="border border-gray-200 px-2 py-1.5 bg-sky-50 font-bold text-brick text-center">1-7</td>
+        <td class="border border-gray-200 px-2 py-1.5 text-left text-gray-500">2층<br>(학년별 7,8반)</td>
       </tr>
     </tbody>
   </table>
@@ -9990,11 +9958,13 @@ function renderExamBoardFsClassMove(){
   if (!el) return;
   const data = examBoardMoveData();
   if (data.show === false || !(data.groups || []).length) { el.classList.add('hidden'); el.innerHTML = ''; return; }
+  // 그룹(학년)이 늘거나 칸이 좁아지면 auto-fit이 알아서 한 줄에 들어가는 만큼만 배치하고
+  // 남는 건 아래 줄로 내려서, 열이 억지로 좁아지며 들쭉날쭉해지는 대신 안정적으로 줄어든다.
   const groupsHtml = data.groups.map(g => `
     <div>
-      <h3 class="font-display text-lg md:text-2xl text-forest-dark text-center mb-3">${escapeHtml(g.label || '')}</h3>
-      <table class="w-full text-sm md:text-base border-collapse">
-        <thead><tr class="text-gray-500"><th class="border border-gray-200 px-2 py-1.5">이동반A</th><th class="border border-gray-200 px-2 py-1.5">소속학급</th><th class="border border-gray-200 px-2 py-1.5">이동반B</th></tr></thead>
+      <h3 class="font-display text-lg text-forest-dark text-center mb-2">${escapeHtml(g.label || '')}</h3>
+      <table class="w-full text-sm border-collapse">
+        <thead><tr class="text-gray-500"><th class="border border-gray-200 px-2 py-1.5 text-center">이동반A</th><th class="border border-gray-200 px-2 py-1.5 text-center">소속학급</th><th class="border border-gray-200 px-2 py-1.5 text-center">이동반B</th></tr></thead>
         <tbody>
           ${(g.rows || []).map(r => `
           <tr>
@@ -10005,18 +9975,25 @@ function renderExamBoardFsClassMove(){
         </tbody>
       </table>
     </div>`).join('');
+  el.innerHTML = `
+    <h2 class="font-display text-xl text-forest-dark mb-3 text-center">🚌 고사기간 중 분반 이동</h2>
+    <div class="grid gap-4" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">${groupsHtml}</div>`;
+  el.classList.remove('hidden');
+}
+// 교실 현황도(고정)·주의사항 — 분반이동표와 분리해 오른쪽 칸(일과표 아래)에 따로 둔다.
+function renderExamBoardFsRoomNotes(){
+  const el = document.getElementById('examBoardFsRoomNotes');
+  if (!el) return;
+  const data = examBoardMoveData();
+  if (data.show === false) { el.classList.add('hidden'); el.innerHTML = ''; return; }
   const notesHtml = (data.notes || []).length ? `
-    <div class="mt-8 bg-gray-50 border border-gray-200 rounded-xl p-5">
-      <p class="font-display text-base md:text-lg text-forest-dark mb-2">⚠️ 주의 사항</p>
-      <ul class="text-sm md:text-base text-gray-600 space-y-1.5 list-disc list-inside">
+    <div class="bg-gray-50 border border-gray-200 rounded-xl p-4 mt-4">
+      <p class="font-display text-base text-forest-dark mb-2">⚠️ 주의 사항</p>
+      <ul class="text-sm text-gray-600 space-y-1 list-disc list-inside">
         ${data.notes.map(n => `<li class="whitespace-pre-line">${escapeHtml(n)}</li>`).join('')}
       </ul>
     </div>` : '';
-  el.innerHTML = `
-    <h2 class="font-display text-xl md:text-3xl text-forest-dark mb-6 text-center">🚌 고사기간 중 분반 이동</h2>
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">${groupsHtml}</div>
-    ${EXAM_BOARD_ROOM_LAYOUT_HTML}
-    ${notesHtml}`;
+  el.innerHTML = `${EXAM_BOARD_ROOM_LAYOUT_HTML}${notesHtml}`;
   el.classList.remove('hidden');
 }
 function renderExamBoardFsDaily(){
@@ -10025,15 +10002,15 @@ function renderExamBoardFsDaily(){
   const data = examBoardDailyData();
   if (data.show === false || !(data.rows || []).length) { el.classList.add('hidden'); el.innerHTML = ''; return; }
   el.innerHTML = `
-    <h2 class="font-display text-xl md:text-3xl text-forest-dark mb-6 text-center">📅 ${escapeHtml(data.title || '시험기간 일과표')}</h2>
-    <table class="w-full text-sm md:text-base border-collapse">
-      <thead><tr class="text-gray-500"><th class="border border-gray-200 px-3 py-2 w-28">교시</th><th class="border border-gray-200 px-3 py-2 w-40">시간</th><th class="border border-gray-200 px-3 py-2">비고</th></tr></thead>
+    <h2 class="font-display text-xl text-forest-dark mb-3 text-center">📅 ${escapeHtml(data.title || '시험기간 일과표')}</h2>
+    <table class="w-full text-sm border-collapse">
+      <thead><tr class="text-gray-500"><th class="border border-gray-200 px-2 py-1.5 w-20 text-center">교시</th><th class="border border-gray-200 px-2 py-1.5 w-28 text-center">시간</th><th class="border border-gray-200 px-2 py-1.5 text-left">비고</th></tr></thead>
       <tbody>
         ${data.rows.map(r => `
         <tr>
-          <td class="border border-gray-200 px-3 py-2 text-center font-semibold whitespace-pre-line">${escapeHtml(r.period || '')}</td>
-          <td class="border border-gray-200 px-3 py-2 text-center whitespace-pre-line">${escapeHtml(r.time || '')}</td>
-          <td class="border border-gray-200 px-3 py-2 whitespace-pre-line text-sm">${escapeHtml(r.note || '')}</td>
+          <td class="border border-gray-200 px-2 py-1.5 text-center font-semibold whitespace-pre-line">${escapeHtml(r.period || '')}</td>
+          <td class="border border-gray-200 px-2 py-1.5 text-center whitespace-pre-line">${escapeHtml(r.time || '')}</td>
+          <td class="border border-gray-200 px-2 py-1.5 whitespace-pre-line text-xs">${escapeHtml(r.note || '')}</td>
         </tr>`).join('')}
       </tbody>
     </table>`;
@@ -10065,11 +10042,40 @@ function openExamBoardFullscreen(){
   });
   renderExamBoardTimeLabels();
   renderExamBoardFsClassMove();
+  renderExamBoardFsRoomNotes();
   renderExamBoardFsDaily();
+  // 먼저 보이게 한 뒤에 크기를 재야 한다 — 화면에 안 보이는(hidden) 상태에서는 모든 크기가 0으로 잡힌다.
   document.getElementById('examBoardFullscreen').classList.remove('hidden');
+  fitExamBoardFullscreen();
+  bindExamBoardFsResize();
 }
 function closeExamBoardFullscreen(){
   document.getElementById('examBoardFullscreen').classList.add('hidden');
+}
+// 화면 크기·비율이 기기마다 달라서, 내용은 늘 읽기 편한 고정 크기(1800px 캔버스)로 그려두고
+// 지금 창에 꽉 차게 들어가는 배율을 계산해 전체를 통째로 줄이거나 늘린다. 가로·세로 중 더
+// 빠듯한 쪽에 맞춰야 화면 밖으로 안 넘치므로 둘 중 작은 배율을 쓴다(세로로 긴 화면이면 가로
+// 기준, 가로로 넓은 화면이면 세로 기준으로 자동으로 맞혀진다).
+function fitExamBoardFullscreen(){
+  const wrap = document.getElementById('examBoardFsScaleWrap');
+  const content = document.getElementById('examBoardFsContent');
+  if (!wrap || !content) return;
+  wrap.style.transform = 'translate(-50%, -50%) scale(1)';
+  const naturalW = content.offsetWidth;
+  const naturalH = content.offsetHeight;
+  if (!naturalW || !naturalH) return;
+  const availW = window.innerWidth - 40;
+  const availH = window.innerHeight - 32;
+  const scale = Math.min(availW / naturalW, availH / naturalH);
+  wrap.style.transform = `translate(-50%, -50%) scale(${scale})`;
+}
+let examBoardFsResizeBound = false;
+function bindExamBoardFsResize(){
+  if (examBoardFsResizeBound) return;
+  examBoardFsResizeBound = true;
+  window.addEventListener('resize', () => {
+    if (!document.getElementById('examBoardFullscreen').classList.contains('hidden')) fitExamBoardFullscreen();
+  });
 }
 function saveHealthRecoveryEmail(){
   const value = document.getElementById('healthRecoveryEmailField').value.trim();
