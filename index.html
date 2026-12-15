@@ -5245,6 +5245,8 @@ function renderCertNoticeList(){
 }
 // 일정표처럼 "표"로 보여주고 싶은 공지는 content(자유 텍스트) 대신 구조화된 table 필드를 쓴다.
 // 값은 모두 escapeHtml을 거치므로, 표 안에 안내문처럼 자유 텍스트를 넣어도 안전하다.
+// 주의: Firestore는 배열 안에 배열을 바로 담는 것(중첩 배열)을 지원하지 않아서, 각 행은
+// row 자체가 배열이 아니라 { cells: [...] } 형태(배열을 담은 객체)로 감싸서 저장해야 한다.
 function renderCertNoticeTableHtml(table){
   if (!table || !Array.isArray(table.headers) || !Array.isArray(table.rows)) return '';
   return `
@@ -5252,7 +5254,7 @@ function renderCertNoticeTableHtml(table){
       <table class="text-xs border-collapse w-full">
         <thead><tr>${table.headers.map(h => `<th class="border border-gray-200 bg-gray-50 px-2 py-1.5 text-center font-semibold text-gray-600">${escapeHtml(h)}</th>`).join('')}</tr></thead>
         <tbody>
-          ${table.rows.map(row => `<tr>${row.map(cell => `<td class="border border-gray-200 px-2 py-1.5 text-center whitespace-pre-line">${escapeHtml(cell)}</td>`).join('')}</tr>`).join('')}
+          ${table.rows.map(row => `<tr>${(row.cells || []).map(cell => `<td class="border border-gray-200 px-2 py-1.5 text-center whitespace-pre-line">${escapeHtml(cell)}</td>`).join('')}</tr>`).join('')}
         </tbody>
       </table>
     </div>`;
@@ -5267,20 +5269,20 @@ function certExamScheduleNoticeData(){
     table: {
       headers: ['구분(기능사)', '필기 원서접수', '필기 시험시행', '실기 원서접수', '실기 시험시행'],
       rows: [
-        ['제1회', '1.5(화)~1.8(금)', '1.19(화)~1.23(토)', '2.2(화)~2.5(금)', '3.13(토)~3.31(수)'],
-        ['제2회', '3.15(월)~3.19(금)', '4.3(토)~4.8(목)', '4.26(월)~4.29(화)', '5.29(목)~6.13(일)'],
-        ['제3회', '6.7(월)~6.10(목)', '6.26(토)~6.30(수)', '7.26(월)~7.29(목)', '8.28(토)~9.17(금)'],
-        ['제4회', '8.23(월)~8.26(목)', '9.21(화)~9.25(토)', '10.5(화)~10.8(금)', '11.27(토)~12.15(수)'],
+        { cells: ['제1회', '1.5(화)~1.8(금)', '1.19(화)~1.23(토)', '2.2(화)~2.5(금)', '3.13(토)~3.31(수)'] },
+        { cells: ['제2회', '3.15(월)~3.19(금)', '4.3(토)~4.8(목)', '4.26(월)~4.29(화)', '5.29(목)~6.13(일)'] },
+        { cells: ['제3회', '6.7(월)~6.10(목)', '6.26(토)~6.30(수)', '7.26(월)~7.29(목)', '8.28(토)~9.17(금)'] },
+        { cells: ['제4회', '8.23(월)~8.26(목)', '9.21(화)~9.25(토)', '10.5(화)~10.8(금)', '11.27(토)~12.15(수)'] },
       ],
     },
     table2: {
       headers: ['구분(한국사능력검정)', '급수', '원서접수', '시험일'],
       rows: [
-        ['제82회', '심화만', '1.12(화)~1.19(화)', '2.13(토)'],
-        ['제83회', '기본·심화', '4.20(화)~4.27(화)', '5.23(일)'],
-        ['제84회', '기본·심화', '7.6(화)~7.13(화)', '8.7(토)'],
-        ['제85회', '심화만', '9.6(월)~9.13(월)', '10.16(토)'],
-        ['제86회', '심화만', '11.2(화)~11.9(화)', '11.27(토)'],
+        { cells: ['제82회', '심화만', '1.12(화)~1.19(화)', '2.13(토)'] },
+        { cells: ['제83회', '기본·심화', '4.20(화)~4.27(화)', '5.23(일)'] },
+        { cells: ['제84회', '기본·심화', '7.6(화)~7.13(화)', '8.7(토)'] },
+        { cells: ['제85회', '심화만', '9.6(월)~9.13(월)', '10.16(토)'] },
+        { cells: ['제86회', '심화만', '11.2(화)~11.9(화)', '11.27(토)'] },
       ],
     },
   };
@@ -5288,8 +5290,14 @@ function certExamScheduleNoticeData(){
 function postCertExamScheduleNotice(){
   if (!confirm('기능사·한국사능력검정시험 일정표를 안내 게시판에 새 글로 올릴까요?\n(한국사 쪽은 공식 발표 전 자료라 historyexam.go.kr에서 한 번 더 확인해주세요)')) return;
   const data = certExamScheduleNoticeData();
-  db.collection('certNotices').add({ ...data, createdAt: Date.now() })
-    .catch(err => alert('등록에 실패했습니다: ' + err.message));
+  // Firestore SDK는 중첩 배열 등 잘못된 데이터 모양이면 .add()를 호출하는 순간 바로(Promise가
+  // 아니라) 에러를 던지므로, .catch()만으로는 못 잡는다 — try/catch로 같이 감싼다.
+  try {
+    db.collection('certNotices').add({ ...data, createdAt: Date.now() })
+      .catch(err => alert('등록에 실패했습니다: ' + err.message));
+  } catch (err) {
+    alert('등록에 실패했습니다: ' + err.message);
+  }
 }
 function addCertNotice(){
   const titleInput = document.getElementById('certNoticeTitleInput');
