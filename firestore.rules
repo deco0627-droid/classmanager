@@ -67,7 +67,7 @@ service cloud.firestore {
     // 비밀번호 등 민감한 값이 섞인 settings 문서와 분리된 별도 컬렉션으로 둔다.
     match /examBoard/{doc} {
       allow read: if true;
-      allow write: if request.resource.data.keys().hasOnly(['title', 'date', 'groups', 'schedule', 'timeTable', 'trackLegend', 'passwordHash']);
+      allow write: if request.resource.data.keys().hasOnly(['title', 'date', 'groups', 'schedule', 'timeTable', 'trackLegend', 'passwordHash', 'classMove', 'dailySchedule']);
     }
 
     match /stats/{doc} {
@@ -105,9 +105,14 @@ service cloud.firestore {
       );
     }
 
+    // 로그인 없는 등교 확인: 누구나 만들 수 있지만, 정해진 칸·형태만 허용해 쓰레기/악성 값 주입을 막는다.
     match /attendance/{doc} {
       allow read: if true;
-      allow create: if true;
+      allow create: if request.resource.data.keys().hasOnly(['studentId', 'studentName', 'studentNumber', 'date', 'checkedInAt', 'distanceM'])
+        && request.resource.data.studentId is string && request.resource.data.studentId.size() <= 100
+        && request.resource.data.studentName is string && request.resource.data.studentName.size() <= 50
+        && request.resource.data.date is string && request.resource.data.date.size() <= 20
+        && request.resource.data.checkedInAt is number;
       allow update, delete: if isTeacher();
     }
 
@@ -119,8 +124,15 @@ service cloud.firestore {
       allow delete: if isTeacher();
     }
 
+    // 테트리스 순위: 누구나 기록할 수 있지만 이름(20자 이하)·숫자 점수 등 정해진 형태만 허용.
     match /tetrisScores/{doc} {
-      allow read, create: if true;
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['name', 'score', 'stage', 'lines', 'createdAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 20
+        && request.resource.data.score is number && request.resource.data.score >= 0
+        && (!('stage' in request.resource.data) || request.resource.data.stage is number)
+        && (!('lines' in request.resource.data) || request.resource.data.lines is number)
+        && (!('createdAt' in request.resource.data) || request.resource.data.createdAt is number);
       allow update, delete: if isTeacher();
     }
     match /liveNotes/{doc} { allow read, write: if isTeacher(); }
