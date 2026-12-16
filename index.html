@@ -5221,10 +5221,10 @@ function renderCertNoticeTableHtml(table){
   if (!table || !Array.isArray(table.headers) || !Array.isArray(table.rows)) return '';
   return `
     <div class="mt-2 overflow-x-auto">
-      <table class="text-xs border-collapse w-full">
-        <thead><tr>${table.headers.map(h => `<th class="border border-gray-200 bg-gray-50 px-2 py-1.5 text-center font-semibold text-gray-600">${escapeHtml(h)}</th>`).join('')}</tr></thead>
+      <table class="text-base border-collapse w-full">
+        <thead><tr>${table.headers.map(h => `<th class="border border-gray-200 bg-gray-50 px-2 py-2 text-center font-semibold text-gray-600">${escapeHtml(h)}</th>`).join('')}</tr></thead>
         <tbody>
-          ${table.rows.map(row => `<tr>${(row.cells || []).map(cell => `<td class="border border-gray-200 px-2 py-1.5 text-center whitespace-pre-line">${escapeHtml(cell)}</td>`).join('')}</tr>`).join('')}
+          ${table.rows.map(row => `<tr>${(row.cells || []).map(cell => `<td class="border border-gray-200 px-2 py-2 text-center whitespace-pre-line">${escapeHtml(cell)}</td>`).join('')}</tr>`).join('')}
         </tbody>
       </table>
     </div>`;
@@ -5237,13 +5237,13 @@ function certExamScheduleNoticeData(){
     title: '2027년 기능사·한국사능력검정시험 일정',
     content: '원서접수 기간을 놓치지 않도록 미리 확인하세요. 한국사능력검정시험은 국사편찬위원회 공식 발표 전 자료를 바탕으로 작성했으니, historyexam.go.kr에서 한 번 더 확인해 주세요.',
     table: {
-      headers: ['구분(기능사)', '필기 원서접수', '필기 시험시행', '실기 원서접수', '실기 시험시행'],
+      headers: ['구분(기능사)', '필기 원서접수', '필기 시험시행', '필기 합격자발표', '실기 원서접수', '실기 시험시행', '실기 합격자발표'],
       rows: [
-        { cells: ['제1회', '1.5(화)~1.8(금)', '1.19(화)~1.23(토)', '2.2(화)~2.5(금)', '3.13(토)~3.31(수)'] },
-        { cells: ['제2회', '3.15(월)~3.19(금)', '4.3(토)~4.8(목)', '4.26(월)~4.29(목)', '5.29(토)~6.13(일)'] },
-        { cells: ['면제자검정', '산업수요 맞춤형고·특성화고 등\n필기시험 면제자 검정\n(일반 응시불가)', '-', '5.10(월)~5.14(금)', '6.12(토)~6.23(수)'] },
-        { cells: ['제3회', '6.7(월)~6.10(목)', '6.26(토)~6.30(수)', '7.26(월)~7.29(목)', '8.28(토)~9.17(금)'] },
-        { cells: ['제4회', '8.23(월)~8.26(목)', '9.21(화)~9.25(토)', '10.5(화)~10.8(금)', '11.27(토)~12.15(수)'] },
+        { cells: ['제1회', '1.5(화)~1.8(금)', '1.19(화)~1.23(토)', '1.29(금)', '2.2(화)~2.5(금)', '3.13(토)~3.31(수)', '1차 4.9(금)\n2차 4.16(금)'] },
+        { cells: ['제2회', '3.15(월)~3.19(금)', '4.3(토)~4.8(목)', '4.21(수)', '4.26(월)~4.29(목)', '5.29(토)~6.13(일)', '1차 6.25(금)\n2차 7.2(금)'] },
+        { cells: ['면제자검정', '산업수요 맞춤형고·특성화고 등\n필기시험 면제자 검정\n(일반 응시불가)', '-', '-', '5.10(월)~5.14(금)', '6.12(토)~6.23(수)', '1차 7.9(금)\n2차 7.16(금)'] },
+        { cells: ['제3회', '6.7(월)~6.10(목)', '6.26(토)~6.30(수)', '7.7(수)', '7.26(월)~7.29(목)', '8.28(토)~9.17(금)', '1차 9.24(금)\n2차 9.30(목)'] },
+        { cells: ['제4회', '8.23(월)~8.26(목)', '9.21(화)~9.25(토)', '9.30(목)', '10.5(화)~10.8(금)', '11.27(토)~12.15(수)', '1차 12.24(금)\n2차 12.31(금)'] },
       ],
     },
     table2: {
