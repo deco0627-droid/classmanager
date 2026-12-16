@@ -869,6 +869,17 @@ service cloud.firestore {
     <span class="badge-public">전체 공개</span>
     <h1 class="font-display text-2xl mt-1 mb-5">자격증 안내</h1>
     <div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
+      <div class="bg-card border border-gray-200 rounded-xl p-5">
+        <h2 class="font-display text-lg mb-3 text-forest-dark">🗓 자격증 일정</h2>
+        <div id="certExamAddForm" class="hidden flex-col gap-2 mb-4">
+          <input id="certExamTitle" placeholder="시험명 (예: 전기기능사 필기시험)" class="border border-gray-300 rounded-lg px-3 py-2 text-sm">
+          <div class="flex gap-2">
+            <input id="certExamDate" type="date" class="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm">
+            <button onclick="addCertExam()" class="bg-forest text-white px-4 rounded-lg text-sm font-semibold hover:bg-forest-dark">추가</button>
+          </div>
+        </div>
+        <div id="certExamList" class="space-y-2 text-sm max-h-[420px] overflow-y-auto pr-1"></div>
+      </div>
       <div class="xl:col-span-2 space-y-5">
         <div class="bg-card border border-gray-200 rounded-xl p-5">
           <h2 class="font-display text-lg mb-3 text-forest-dark">🗺️ 진로 로드맵</h2>
@@ -897,17 +908,6 @@ service cloud.firestore {
             <a href="https://www.historyexam.go.kr/?link=examSchedule" target="_blank" class="text-xs bg-forest-light text-forest-dark px-3 py-1.5 rounded-full hover:opacity-80">🗓 시험일정 바로보기</a>
           </div>
         </div>
-      </div>
-      <div class="bg-card border border-gray-200 rounded-xl p-5">
-        <h2 class="font-display text-lg mb-3 text-forest-dark">🗓 자격증 일정</h2>
-        <div id="certExamAddForm" class="hidden flex-col gap-2 mb-4">
-          <input id="certExamTitle" placeholder="시험명 (예: 전기기능사 필기시험)" class="border border-gray-300 rounded-lg px-3 py-2 text-sm">
-          <div class="flex gap-2">
-            <input id="certExamDate" type="date" class="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm">
-            <button onclick="addCertExam()" class="bg-forest text-white px-4 rounded-lg text-sm font-semibold hover:bg-forest-dark">추가</button>
-          </div>
-        </div>
-        <div id="certExamList" class="space-y-2 text-sm max-h-[420px] overflow-y-auto pr-1"></div>
       </div>
     </div>
   </section>
