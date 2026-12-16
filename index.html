@@ -868,45 +868,41 @@ service cloud.firestore {
   <section id="view-certinfo" class="view hidden fade-in">
     <span class="badge-public">전체 공개</span>
     <h1 class="font-display text-2xl mt-1 mb-5">자격증 안내</h1>
-    <div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
+    <div class="space-y-5">
       <div class="bg-card border border-gray-200 rounded-xl p-5">
-        <h2 class="font-display text-lg mb-3 text-forest-dark">🗓 자격증 일정</h2>
-        <div id="certExamAddForm" class="hidden flex-col gap-2 mb-4">
-          <input id="certExamTitle" placeholder="시험명 (예: 전기기능사 필기시험)" class="border border-gray-300 rounded-lg px-3 py-2 text-sm">
-          <div class="flex gap-2">
-            <input id="certExamDate" type="date" class="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm">
-            <button onclick="addCertExam()" class="bg-forest text-white px-4 rounded-lg text-sm font-semibold hover:bg-forest-dark">추가</button>
-          </div>
-        </div>
-        <div id="certExamList" class="space-y-2 text-sm max-h-[420px] overflow-y-auto pr-1"></div>
+        <h2 class="font-display text-lg mb-3 text-forest-dark">🛠️ 기능사 검정 일정</h2>
+        <div id="certExamScheduleTableView"></div>
       </div>
-      <div class="xl:col-span-2 space-y-5">
-        <div class="bg-card border border-gray-200 rounded-xl p-5">
-          <h2 class="font-display text-lg mb-3 text-forest-dark">🗺️ 진로 로드맵</h2>
-          <div id="certRoadmapView" class="text-sm text-gray-700"></div>
+      <div class="bg-card border border-gray-200 rounded-xl p-5">
+        <h2 class="font-display text-lg mb-3 text-forest-dark">📖 한국사능력검정시험 일정</h2>
+        <p class="text-xs text-gray-500 mb-2">공식 발표 전 자료를 바탕으로 작성했으니, <a href="https://www.historyexam.go.kr/?link=examSchedule" target="_blank" class="underline hover:text-forest-dark">historyexam.go.kr</a>에서 한 번 더 확인해 주세요.</p>
+        <div id="certHistoryScheduleTableView"></div>
+      </div>
+      <div class="bg-card border border-gray-200 rounded-xl p-5">
+        <h2 class="font-display text-lg mb-3 text-forest-dark">🗺️ 진로 로드맵</h2>
+        <div id="certRoadmapView" class="text-sm text-gray-700"></div>
+      </div>
+      <div class="bg-card border border-gray-200 rounded-xl p-5">
+        <h2 class="font-display text-lg mb-3 text-forest-dark">📋 안내 게시판</h2>
+        <div id="certNoticeForm" class="hidden mb-4 pb-4 border-b border-gray-200">
+          <input id="certNoticeTitleInput" placeholder="제목" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm mb-2 font-semibold">
+          <textarea id="certNoticeContentInput" rows="4" placeholder="자격증 신청 방법, 준비물, 유의사항 등을 입력하세요" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm mb-2"></textarea>
+          <button onclick="addCertNotice()" class="bg-forest text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-forest-dark">등록</button>
+          <button onclick="postCertExamScheduleNotice()" class="border border-amber text-amber px-3 py-2 rounded-lg text-sm font-semibold hover:bg-amber-light ml-2">📋 기능사·한국사 시험일정표 올리기</button>
         </div>
-        <div class="bg-card border border-gray-200 rounded-xl p-5">
-          <h2 class="font-display text-lg mb-3 text-forest-dark">📋 안내 게시판</h2>
-          <div id="certNoticeForm" class="hidden mb-4 pb-4 border-b border-gray-200">
-            <input id="certNoticeTitleInput" placeholder="제목" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm mb-2 font-semibold">
-            <textarea id="certNoticeContentInput" rows="4" placeholder="자격증 신청 방법, 준비물, 유의사항 등을 입력하세요" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm mb-2"></textarea>
-            <button onclick="addCertNotice()" class="bg-forest text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-forest-dark">등록</button>
-            <button onclick="postCertExamScheduleNotice()" class="border border-amber text-amber px-3 py-2 rounded-lg text-sm font-semibold hover:bg-amber-light ml-2">📋 기능사·한국사 시험일정표 올리기</button>
-          </div>
-          <div id="certNoticeList" class="space-y-3"></div>
-        </div>
-        <div class="bg-card border border-gray-200 rounded-xl p-5">
-          <h2 class="font-display text-lg mb-2 text-forest-dark">🔗 자격증별 정보 바로가기 (Q-net)</h2>
-          <p class="text-xs text-gray-500 mb-3">자격증명을 클릭하면 Q-net(한국산업인력공단)에서 해당 종목 정보를 바로 찾아볼 수 있어요.</p>
-          <div id="certQnetLinks" class="flex flex-wrap gap-1.5"></div>
-        </div>
-        <div class="bg-card border border-gray-200 rounded-xl p-5">
-          <h2 class="font-display text-lg mb-2 text-forest-dark">📖 한국사능력검정시험</h2>
-          <p class="text-xs text-gray-500 mb-3">공식 사이트로 바로 이동합니다. 시험일정은 국사편찬위원회에서 공지되는 대로 항상 최신 정보로 표시됩니다.</p>
-          <div class="flex flex-wrap gap-2">
-            <a href="https://www.historyexam.go.kr/" target="_blank" class="text-xs bg-forest-light text-forest-dark px-3 py-1.5 rounded-full hover:opacity-80">🏠 공식 홈페이지·자료실</a>
-            <a href="https://www.historyexam.go.kr/?link=examSchedule" target="_blank" class="text-xs bg-forest-light text-forest-dark px-3 py-1.5 rounded-full hover:opacity-80">🗓 시험일정 바로보기</a>
-          </div>
+        <div id="certNoticeList" class="space-y-3"></div>
+      </div>
+      <div class="bg-card border border-gray-200 rounded-xl p-5">
+        <h2 class="font-display text-lg mb-2 text-forest-dark">🔗 자격증별 정보 바로가기 (Q-net)</h2>
+        <p class="text-xs text-gray-500 mb-3">자격증명을 클릭하면 Q-net(한국산업인력공단)에서 해당 종목 정보를 바로 찾아볼 수 있어요.</p>
+        <div id="certQnetLinks" class="flex flex-wrap gap-1.5"></div>
+      </div>
+      <div class="bg-card border border-gray-200 rounded-xl p-5">
+        <h2 class="font-display text-lg mb-2 text-forest-dark">📖 한국사능력검정시험</h2>
+        <p class="text-xs text-gray-500 mb-3">공식 사이트로 바로 이동합니다. 시험일정은 국사편찬위원회에서 공지되는 대로 항상 최신 정보로 표시됩니다.</p>
+        <div class="flex flex-wrap gap-2">
+          <a href="https://www.historyexam.go.kr/" target="_blank" class="text-xs bg-forest-light text-forest-dark px-3 py-1.5 rounded-full hover:opacity-80">🏠 공식 홈페이지·자료실</a>
+          <a href="https://www.historyexam.go.kr/?link=examSchedule" target="_blank" class="text-xs bg-forest-light text-forest-dark px-3 py-1.5 rounded-full hover:opacity-80">🗓 시험일정 바로보기</a>
         </div>
       </div>
     </div>
@@ -2963,7 +2959,6 @@ let counselingSlotsUnsub = null;
 let openCounselLogId = null;
 let editingCounselingSlotId = null;
 let customPagesCache = [];
-let certExamsCache = [];
 let tasksCache = [];
 let editingTaskId = null;
 let weatherCache = null;
@@ -3270,10 +3265,6 @@ function bootstrapApp(){
     if (currentView.startsWith('custom_')) renderCustomPage(currentView.slice(7));
     if (currentView === 'admin') renderAdmin();
   });
-  db.collection('certExams').onSnapshot(snap => {
-    certExamsCache = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (a.date||'').localeCompare(b.date||''));
-    if (currentView === 'certinfo') renderCertInfo();
-  });
   db.collection('certNotices').onSnapshot(snap => {
     certNoticesCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     if (currentView === 'certinfo') renderCertNoticeList();
@@ -3304,8 +3295,6 @@ function bootstrapApp(){
     document.getElementById('scheduleAddForm').classList.toggle('flex', isTeacher);
     document.getElementById('scheduleBulkPanel').classList.toggle('hidden', !isTeacher);
     document.getElementById('noticeWriteForm').classList.toggle('hidden', !isTeacher);
-    document.getElementById('certExamAddForm').classList.toggle('hidden', !isTeacher);
-    document.getElementById('certExamAddForm').classList.toggle('flex', isTeacher);
     document.getElementById('certNoticeForm').classList.toggle('hidden', !isTeacher);
     document.getElementById('cleaningPhotoUploadLabel').classList.toggle('hidden', !isTeacher);
     document.getElementById('clubPhotoUploadLabel').classList.toggle('hidden', !isTeacher);
@@ -5175,28 +5164,9 @@ function renderCertInfo(){
   document.getElementById('certRoadmapView').innerHTML = renderCertRoadmapOnlyHtml();
   document.getElementById('certNoticeForm').classList.toggle('hidden', !isTeacher);
   renderCertNoticeList();
-  const sorted = [...certExamsCache].sort((a,b) => (a.date||'').localeCompare(b.date||''));
-  document.getElementById('certExamList').innerHTML = sorted.length ? sorted.map(c => {
-    if (editingCertExamId === c.id) {
-      return `
-      <div class="border border-forest rounded-lg p-2.5">
-        <input id="editCertExamTitle_${c.id}" value="${escapeAttr(c.title || '')}" class="w-full border border-gray-300 rounded-lg px-2 py-1.5 text-sm mb-1.5 font-semibold">
-        <div class="flex gap-1.5">
-          <input id="editCertExamDate_${c.id}" type="date" value="${escapeAttr(c.date || '')}" class="flex-1 border border-gray-300 rounded-lg px-2 py-1.5 text-sm">
-          <button onclick="saveEditCertExam('${c.id}')" class="text-xs font-semibold text-forest-dark px-2">저장</button>
-          <button onclick="cancelEditCertExam()" class="text-xs text-gray-400 px-1">취소</button>
-        </div>
-      </div>`;
-    }
-    return `
-    <div class="flex items-center justify-between bg-card border border-gray-200 rounded-lg px-3 py-2">
-      <div><p class="font-semibold">${escapeHtml(c.title)}</p><p class="font-mono text-xs text-gray-400">${c.date}</p></div>
-      ${isTeacher ? `<div class="flex items-center gap-2 shrink-0">
-        <button onclick="startEditCertExam('${c.id}')" class="text-gray-300 hover:text-forest-dark text-xs">수정</button>
-        <button onclick="deleteCertExam('${c.id}')" class="text-gray-300 hover:text-brick text-lg leading-none">&times;</button>
-      </div>` : ''}
-    </div>`;
-  }).join('') : `<p class="text-gray-400 text-sm">등록된 자격증 일정이 없습니다.</p>`;
+  const scheduleData = certExamScheduleNoticeData();
+  document.getElementById('certExamScheduleTableView').innerHTML = renderCertNoticeTableHtml(scheduleData.table);
+  document.getElementById('certHistoryScheduleTableView').innerHTML = renderCertNoticeTableHtml(scheduleData.table2);
 
   const certLinksHtml = settingsCache.certificateTypes.map(t => `
       <a href="${escapeAttr(certLinkFor(t))}" target="_blank" rel="noopener noreferrer"
@@ -5328,41 +5298,6 @@ function deleteCertNotice(id){
   if (!confirm('이 안내를 삭제할까요?')) return;
   db.collection('certNotices').doc(id).delete().catch(err => alert('삭제에 실패했습니다: ' + err.message));
 }
-function addCertExam(){
-  const title = document.getElementById('certExamTitle').value.trim();
-  const date = document.getElementById('certExamDate').value;
-  if (!title || !date) return alert('시험명과 날짜를 입력해주세요.');
-  db.collection('certExams').add({ title, date })
-    .then(() => {
-      document.getElementById('certExamTitle').value = '';
-      document.getElementById('certExamDate').value = '';
-    })
-    .catch(err => alert('등록에 실패했습니다: ' + err.message));
-}
-function deleteCertExam(id){
-  if (!confirm('이 자격증 일정을 삭제할까요?')) return;
-  db.collection('certExams').doc(id).delete().catch(err => alert('삭제에 실패했습니다: ' + err.message));
-}
-let editingCertExamId = null;
-function startEditCertExam(id){
-  editingCertExamId = id;
-  renderCertInfo();
-}
-function cancelEditCertExam(){
-  editingCertExamId = null;
-  renderCertInfo();
-}
-// 시험명은 그대로 두고 날짜만 바뀌는 경우가 많아서(시행처 공지 변경 등), 삭제 후 재등록할 필요 없이
-// 같은 자리에서 바로 고칠 수 있게 한다.
-function saveEditCertExam(id){
-  const title = document.getElementById('editCertExamTitle_' + id).value.trim();
-  const date = document.getElementById('editCertExamDate_' + id).value;
-  if (!title || !date) return alert('시험명과 날짜를 입력해주세요.');
-  db.collection('certExams').doc(id).update({ title, date })
-    .then(() => { editingCertExamId = null; renderCertInfo(); })
-    .catch(err => alert('수정에 실패했습니다: ' + err.message));
-}
-
 /* ============================================================
    공지사항 전체보기 모달 (대시보드에서 열림)
 ============================================================ */
