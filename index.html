@@ -1333,6 +1333,17 @@ service cloud.firestore {
     </div>
   </section>
 
+  <!-- ===================== 공문함·주간계획 (비공개, 교사 전용) ===================== -->
+  <section id="view-docbox" class="view hidden fade-in">
+    <span class="badge-private">교사만 열람 가능</span>
+    <div class="flex flex-wrap items-center justify-between gap-3 mt-1 mb-4">
+      <h1 class="font-display text-2xl">📄 공문함·주간계획</h1>
+      <button onclick="loadDocbox(true)" class="text-xs border border-gray-300 px-2.5 py-1.5 rounded-lg hover:bg-gray-50">🔄 새로고침</button>
+    </div>
+    <div id="docboxSubtabs" class="flex gap-2 mb-4"></div>
+    <div id="docboxBody"><p class="text-sm text-gray-400">불러오는 중...</p></div>
+  </section>
+
   <!-- ===================== 관리자 (비공개, 교사 전용) ===================== -->
   <section id="view-admin" class="view hidden fade-in">
     <span class="badge-private">교사만 열람 가능</span>
@@ -2074,6 +2085,7 @@ service cloud.firestore {
 <footer class="max-w-7xl mx-auto px-5 pb-6 text-center">
   <p id="healthCopyrightNotice" class="text-[11px] text-gray-500 select-none" onselectstart="return false" unselectable="on">본 저작물은 '한국전기안전공사'에서 작성하여 공공누리 제1유형으로 개방한 '전기안전체'를 이용하였으며, 해당 저작물은 한국전기안전공사(www.kesco.or.kr)에서 무료로 다운받으실 수 있습니다.</p>
   <p id="healthPasswordUnlockTrigger" class="hidden text-[11px] text-gray-400 select-none cursor-default pointer-events-none" onselectstart="return false" unselectable="on">본 저작물은 '한국전기안전공사'에서 작성하여 공공누리 제1유형으로 개방한 '전기안전체'를 이용하였으며, 해당 저작물은 한국전기안전공사(www.kesco.or.kr)에서 무료로 다운받으실 수 있습니다.</p>
+  <p class="mt-2 text-[11px] text-gray-400">제작자: 배움꿈나무 · 2026.8.12 제작</p>
 </footer>
 
 <!-- ===================== 새 학생 추가 모달 ===================== -->
@@ -3629,6 +3641,7 @@ const NAV_ITEMS = [
   { key: 'students', label: '학생 명단', teacherOnly: true },
   { key: 'admin', label: '관리자', teacherOnly: true },
   { key: 'tasks', label: '빠른메모/체크리스트', teacherOnly: true },
+  { key: 'docbox', label: '공문함·주간계획', teacherOnly: true },
 ];
 function navLabel(key, fallback){
   return (settingsCache && settingsCache.navLabels && settingsCache.navLabels[key]) || fallback;
@@ -3748,6 +3761,7 @@ function renderView(key){
     if (key==='notices') renderNotices();
     if (key==='admin') renderAdmin();
     if (key==='tasks') renderTaskChecklist();
+    if (key==='docbox') renderDocbox();
   }
   renderNav();
   applyPageFontScale(key);
@@ -9271,6 +9285,176 @@ function addTask(category){
       syncTaskToSheet('upsert', { id: ref.id, text, done: false, createdAt });
     })
     .catch(err => alert('할 일 추가에 실패했습니다: ' + err.message));
+}
+
+/* ============================================================
+   공문함 · 주간계획 — 구글 시트를 Apps Script 웹앱으로 읽어와서 보여줌
+   (시트 자체는 지금처럼 그대로 쓰고, 여기서는 "보여주기"만 담당)
+============================================================ */
+// Apps Script를 웹앱으로 배포한 뒤 받는 URL을 여기에 붙여넣으세요.
+const DOCBOX_API_URL = '';
+let docboxView = 'docs';
+let docboxLoaded = false;
+let docboxDocsCache = null;
+let docboxPlanCache = null;
+let docboxOverridesCache = {};
+let docboxEditingId = null;
+
+function switchDocboxView(v){
+  docboxView = v;
+  renderDocbox();
+}
+
+function loadDocbox(force){
+  if (!DOCBOX_API_URL) {
+    document.getElementById('docboxSubtabs').innerHTML = '';
+    document.getElementById('docboxBody').innerHTML = '<p class="text-sm text-brick">아직 구글 시트 연동 URL이 설정되지 않았습니다 (DOCBOX_API_URL).</p>';
+    return;
+  }
+  if (docboxLoaded && !force) { renderDocbox(); return; }
+  document.getElementById('docboxSubtabs').innerHTML = '';
+  document.getElementById('docboxBody').innerHTML = '<p class="text-sm text-gray-400">불러오는 중...</p>';
+  Promise.all([
+    fetch(DOCBOX_API_URL + '?action=documents').then(r => r.json()),
+    fetch(DOCBOX_API_URL + '?action=weeklyplan').then(r => r.json()),
+    db.collection('docOverrides').get()
+  ]).then(([docsRes, planRes, overridesSnap]) => {
+    docboxOverridesCache = {};
+    overridesSnap.forEach(doc => { docboxOverridesCache[doc.id] = doc.data(); });
+    docboxDocsCache = (docsRes.docs || []).map(applyDocOverride);
+    docboxPlanCache = planRes;
+    docboxLoaded = true;
+    renderDocbox();
+  }).catch(err => {
+    document.getElementById('docboxSubtabs').innerHTML = '';
+    document.getElementById('docboxBody').innerHTML = '<p class="text-sm text-brick">불러오기 실패: ' + escapeHtml(err.message) + '</p>';
+  });
+}
+
+function applyDocOverride(doc){
+  const ov = docboxOverridesCache[doc.id];
+  if (!ov) return doc;
+  return Object.assign({}, doc, {
+    title: ov.title || doc.title,
+    deadline: ov.deadline || doc.deadline,
+    memo: ov.memo || ''
+  });
+}
+
+function renderDocbox(){
+  if (!docboxLoaded) { loadDocbox(false); return; }
+  document.getElementById('docboxSubtabs').innerHTML = `
+    <button onclick="switchDocboxView('docs')" class="px-3 py-1.5 rounded-lg text-sm font-semibold ${docboxView==='docs' ? 'bg-forest text-white' : 'border border-gray-300 text-gray-600 hover:bg-gray-50'}">📄 공문함${docboxDocsCache ? ' (' + docboxDocsCache.length + ')' : ''}</button>
+    <button onclick="switchDocboxView('plan')" class="px-3 py-1.5 rounded-lg text-sm font-semibold ${docboxView==='plan' ? 'bg-forest text-white' : 'border border-gray-300 text-gray-600 hover:bg-gray-50'}">🗓️ 주간계획</button>
+  `;
+  document.getElementById('docboxBody').innerHTML = docboxView === 'docs' ? renderDocboxDocs() : renderDocboxPlan();
+}
+
+function docboxDaysLeft(deadline){
+  if (!deadline) return null;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const d = new Date(deadline + 'T00:00:00');
+  return Math.round((d - today) / 86400000);
+}
+
+function renderDocboxDocs(){
+  if (!docboxDocsCache || !docboxDocsCache.length) {
+    return '<p class="text-sm text-gray-400">공문함 시트에 등록된 내용이 없습니다.</p>';
+  }
+  const withDeadline = docboxDocsCache.filter(d => d.deadline).sort((a, b) => a.deadline < b.deadline ? -1 : 1);
+  const withoutDeadline = docboxDocsCache.filter(d => !d.deadline);
+  let html = '';
+  if (withoutDeadline.length) {
+    html += `<div class="bg-amber-light border border-amber rounded-xl p-4 mb-5">
+      <p class="text-sm font-semibold text-amber mb-2">⚠️ 제출기한을 자동으로 찾지 못한 문서 (${withoutDeadline.length}건) — 확인 후 직접 입력해주세요</p>
+      <div class="space-y-2">${withoutDeadline.map(docboxCardHtml).join('')}</div>
+    </div>`;
+  }
+  html += `<div class="space-y-2">${withDeadline.map(docboxCardHtml).join('')}</div>`;
+  return html;
+}
+
+function docboxCardHtml(doc){
+  const daysLeft = docboxDaysLeft(doc.deadline);
+  let badge = '';
+  if (doc.deadline) {
+    if (daysLeft < 0) badge = `<span class="text-xs bg-gray-200 text-gray-500 px-2 py-0.5 rounded-full">마감됨</span>`;
+    else if (daysLeft <= 3) badge = `<span class="text-xs bg-brick text-white px-2 py-0.5 rounded-full">D-${daysLeft}</span>`;
+    else badge = `<span class="text-xs bg-forest-light text-forest-dark px-2 py-0.5 rounded-full">D-${daysLeft}</span>`;
+  }
+  const editing = docboxEditingId === doc.id;
+  return `<div class="bg-card border border-gray-200 rounded-xl p-4">
+    <div class="flex items-start justify-between gap-2">
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center gap-2 flex-wrap mb-1">
+          ${badge}
+          <span class="font-semibold text-sm">${escapeHtml(doc.title || '(제목 없음)')}</span>
+        </div>
+        ${doc.deadline ? `<p class="text-xs text-gray-400">제출기한: ${doc.deadline}</p>` : ''}
+        ${doc.memo ? `<p class="text-xs text-gray-500 mt-1">📝 ${escapeHtml(doc.memo)}</p>` : ''}
+      </div>
+      <button onclick="toggleDocboxEdit('${doc.id}')" class="text-xs border border-gray-300 px-2 py-1 rounded-lg hover:bg-gray-50 shrink-0">✏️ 수정</button>
+    </div>
+    ${editing ? docboxEditFormHtml(doc) : ''}
+    <details class="mt-2">
+      <summary class="text-xs text-gray-400 cursor-pointer">원문 보기</summary>
+      <pre class="text-xs text-gray-600 whitespace-pre-wrap mt-1 bg-gray-50 rounded-lg p-2">${escapeHtml(doc.rawText)}</pre>
+    </details>
+  </div>`;
+}
+
+function toggleDocboxEdit(id){
+  docboxEditingId = docboxEditingId === id ? null : id;
+  renderDocbox();
+}
+
+function docboxEditFormHtml(doc){
+  return `<div class="mt-2 p-3 bg-gray-50 rounded-lg space-y-2">
+    <input id="docboxEditTitle_${doc.id}" value="${escapeHtml(doc.title || '')}" placeholder="제목" class="w-full border border-gray-300 rounded-lg px-2 py-1 text-sm">
+    <input id="docboxEditDeadline_${doc.id}" type="date" value="${doc.deadline || ''}" class="border border-gray-300 rounded-lg px-2 py-1 text-sm">
+    <input id="docboxEditMemo_${doc.id}" value="${escapeHtml(doc.memo || '')}" placeholder="메모 (선택)" class="w-full border border-gray-300 rounded-lg px-2 py-1 text-sm">
+    <button onclick="saveDocboxOverride('${doc.id}')" class="bg-forest text-white px-3 py-1 rounded-lg text-xs font-semibold hover:bg-forest-dark">저장</button>
+  </div>`;
+}
+
+function saveDocboxOverride(id){
+  const title = document.getElementById('docboxEditTitle_' + id).value.trim();
+  const deadline = document.getElementById('docboxEditDeadline_' + id).value;
+  const memo = document.getElementById('docboxEditMemo_' + id).value.trim();
+  db.collection('docOverrides').doc(id).set({ title, deadline, memo, updatedAt: Date.now() })
+    .then(() => {
+      docboxEditingId = null;
+      loadDocbox(true);
+    })
+    .catch(err => alert('저장 실패: ' + err.message));
+}
+
+function renderDocboxPlan(){
+  const plan = docboxPlanCache;
+  if (!plan || !plan.days || !plan.days.length) {
+    return '<p class="text-sm text-gray-400">주간계획 시트에서 요일별 일정을 찾지 못했습니다.</p>';
+  }
+  const dayCards = plan.days.map((day, di) => {
+    const items = plan.rows
+      .map(row => ({ dept: row.dept, text: row.cells[di] }))
+      .filter(item => item.text);
+    return `<div class="bg-card border border-gray-200 rounded-xl p-4">
+      <p class="font-semibold text-sm mb-2">${escapeHtml(day.label)} <span class="text-xs text-gray-400">${escapeHtml(day.date)}</span></p>
+      ${items.length
+        ? `<div class="space-y-2">${items.map(item => `
+            <div class="text-xs">
+              <span class="inline-block bg-forest-light text-forest-dark rounded-full px-2 py-0.5 font-semibold mb-1">${escapeHtml(item.dept)}</span>
+              <p class="text-gray-600 whitespace-pre-wrap">${escapeHtml(item.text)}</p>
+            </div>`).join('')}</div>`
+        : '<p class="text-xs text-gray-300">일정 없음</p>'}
+    </div>`;
+  }).join('');
+  const notes = plan.rows.filter(r => r.note).map(r => `<li><b>${escapeHtml(r.dept)}</b>: ${escapeHtml(r.note)}</li>`).join('');
+  return `
+    <p class="text-sm text-gray-500 mb-3">${escapeHtml(plan.week || '')}</p>
+    <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-3 mb-5">${dayCards}</div>
+    ${notes ? `<div class="bg-card border border-gray-200 rounded-xl p-4"><p class="font-semibold text-sm mb-2">📌 비고</p><ul class="text-xs text-gray-600 space-y-1 list-disc pl-4">${notes}</ul></div>` : ''}
+  `;
 }
 // 관리자 설정 제목 옆에 보이는 개인용 바로가기 — 원하는 만큼 추가할 수 있고, 학생에게는 노출되지 않는다.
 let personalLinksEditOpen = false;
