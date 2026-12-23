@@ -9292,7 +9292,7 @@ function addTask(category){
    (시트 자체는 지금처럼 그대로 쓰고, 여기서는 "보여주기"만 담당)
 ============================================================ */
 // Apps Script를 웹앱으로 배포한 뒤 받는 URL을 여기에 붙여넣으세요.
-const DOCBOX_API_URL = '';
+const DOCBOX_API_URL = 'https://script.google.com/macros/s/AKfycbwR3EJiIdzDscmeoM07X9PZnIzNx3G5lH2CHKdO5II5UzSWkygvjj-yLbRR_9ks4wT3Fw/exec';
 let docboxView = 'docs';
 let docboxLoaded = false;
 let docboxDocsCache = null;
@@ -9431,8 +9431,17 @@ function saveDocboxOverride(id){
 
 function renderDocboxPlan(){
   const plan = docboxPlanCache;
-  if (!plan || !plan.days || !plan.days.length) {
-    return '<p class="text-sm text-gray-400">주간계획 시트에서 요일별 일정을 찾지 못했습니다.</p>';
+  if (!plan) {
+    return '<p class="text-sm text-gray-400">주간계획을 불러오지 못했습니다.</p>';
+  }
+  if (!plan.days || !plan.days.length) {
+    // 탭 구조가 예상과 달라 요일을 자동으로 못 찾은 경우 — 원본 표라도 그대로 보여준다
+    return `
+      <div class="bg-amber-light border border-amber rounded-xl p-4 mb-4">
+        <p class="text-sm font-semibold text-amber">⚠️ "${escapeHtml(plan.sheetName || '')}" 탭에서 요일별 일정을 자동으로 인식하지 못했습니다. 아래는 그 탭의 원본 내용입니다.</p>
+      </div>
+      ${renderDocboxRawGrid(plan.rawGrid)}
+    `;
   }
   const dayCards = plan.days.map((day, di) => {
     const items = plan.rows
@@ -9455,6 +9464,14 @@ function renderDocboxPlan(){
     <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-3 mb-5">${dayCards}</div>
     ${notes ? `<div class="bg-card border border-gray-200 rounded-xl p-4"><p class="font-semibold text-sm mb-2">📌 비고</p><ul class="text-xs text-gray-600 space-y-1 list-disc pl-4">${notes}</ul></div>` : ''}
   `;
+}
+function renderDocboxRawGrid(grid){
+  if (!grid || !grid.length) return '<p class="text-sm text-gray-400">표 내용이 비어 있습니다.</p>';
+  const rowsHtml = grid
+    .filter(row => row.some(cell => cell))
+    .map(row => `<tr>${row.map(cell => `<td class="border border-gray-200 px-2 py-1 align-top whitespace-pre-wrap">${escapeHtml(cell)}</td>`).join('')}</tr>`)
+    .join('');
+  return `<div class="overflow-x-auto"><table class="text-xs border-collapse">${rowsHtml}</table></div>`;
 }
 // 관리자 설정 제목 옆에 보이는 개인용 바로가기 — 원하는 만큼 추가할 수 있고, 학생에게는 노출되지 않는다.
 let personalLinksEditOpen = false;
